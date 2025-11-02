@@ -1,2 +1,4 @@
  @import "tw-animate-css";
  @import "./styles.scss";
+ @import "tailwindcss";
+ @config "../tailwind.config.js";
