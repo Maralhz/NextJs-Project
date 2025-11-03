@@ -7,9 +7,9 @@
   --radius: 0.625rem;
   --background: #dce4e8;
   --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
+  --card: #EDF1F3;
   --card-foreground: oklch(0.145 0 0);
-  --popover: #EDF1F3;
+  --popover: #edf1f3;
   --popover-foreground: oklch(0.145 0 0);
   --primary: #015aff;
   --primary-foreground: oklch(0.985 0 0);
@@ -144,10 +144,13 @@ body {
     font-weight: 500;
   }
   .number-box {
-    border: 2px solid #44D1BB;
-    background-color: #9CD6CE;
+    border: 2px solid #44d1bb;
+    background-color: #9cd6ce;
     padding: 10px;
     border-radius: 10px;
-    color: #44444A;
+    color: #44444a;
+  }
+  .header-details {
+    background-color: var(--card);
   }
 }
