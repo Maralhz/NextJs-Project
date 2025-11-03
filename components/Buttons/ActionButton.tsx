@@ -6,14 +6,26 @@ interface Props {
   goNextText?: string;
   hasMoreButtons?: boolean;
   goBackText?: string;
+  isDisabled?: boolean;
+  onClick?: () => void;
 }
 
-const ActionButton = ({ goNextText, hasMoreButtons, goBackText }: Props) => {
+const ActionButton = ({
+  goNextText,
+  hasMoreButtons,
+  goBackText,
+  isDisabled,
+  onClick,
+}: Props) => {
   return (
     <>
       <Button
         className={`px-4 py-3 ${hasMoreButtons ? "w-50" : "w-full"}`}
-        onClick={() => console.log("object")}
+        onClick={onClick}
+        disabled={isDisabled}
+        style={{
+          backgroundColor: isDisabled ? "var(--Header-gray)" : "",
+        }}
       >
         {goNextText}
       </Button>
