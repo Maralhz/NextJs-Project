@@ -5,7 +5,7 @@ import {
   ModalBody,
   ModalContent,
   ModalFooter,
-  ModalHeader
+  ModalHeader,
 } from "@heroui/react";
 import React from "react";
 import { Button } from "../ui/button";
@@ -16,16 +16,17 @@ interface CustomModalProps {
   onOpenChange: () => void;
   setShowError: React.Dispatch<React.SetStateAction<boolean>>;
   fetch: () => Promise<{ data: unknown; error: string | null }>;
+  phoneNumber?: string;
 }
 
 const CustomModal = ({
   isOpen,
   onOpenChange,
   setShowError,
-  fetch
+  fetch,
+  phoneNumber,
 }: CustomModalProps) => {
   const router = useRouter();
-
   return (
     <div>
       <Modal isOpen={isOpen} onOpenChange={onOpenChange} isDismissable={false}>
@@ -39,7 +40,7 @@ const CustomModal = ({
                 <>
                   <p className="font-semibold">با این شماره وارد شدید</p>
                   <div className="number-box font-bold" color="primary">
-                    09381111111
+                    {phoneNumber}
                   </div>
                   <p className="mb-8">
                     واریز و برداشت وجه معامله٬ فقط از طریق حساب بانکی متعلق به
@@ -54,11 +55,11 @@ const CustomModal = ({
                   onClick={async () => {
                     const { error } = await fetch();
                     // if (!error) {
-                      // onClose();
-                      router.push("/price-confirm");
+                    // onClose();
+                    router.push("/price-confirm");
                     // } else {
-                      // setShowError(true);
-                      onClose();
+                    // setShowError(true);
+                    onClose();
                     // }
                   }}
                 >

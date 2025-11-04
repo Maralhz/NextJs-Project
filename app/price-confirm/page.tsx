@@ -3,8 +3,7 @@ import { ArrowRight } from "lucide-react";
 
 const priceConfirmPage = () => {
   return (
-    <>
-      <main className="flex flex-col justify-around min-h-screen">
+      <main className="flex flex-col justify-between min-h-screen">
         <header className="header-details w-full max-w-sm rounded-b-2xl shadow-sm p-4 flex items-center text-right justify-between">
           <div className="flex items-center gap-2">
             <ArrowRight className="w-5 h-5 text-gray-700" />
@@ -17,12 +16,13 @@ const priceConfirmPage = () => {
             <p className="text-xs text-gray-500">معامله امن از آگهی دیوار</p>
           </div>
         </header>
-        <div>sadashd</div>
-        <div className="px-6">
-          <ActionButton goNextText="تایید و ادامه" />
+        <div>
+          <div>sadashd</div>
+          <div className="px-6 mb-10">
+            <ActionButton goNextText="تایید و ادامه" />
+          </div>
         </div>
       </main>
-    </>
   );
 };
 
