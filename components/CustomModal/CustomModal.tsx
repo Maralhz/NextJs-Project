@@ -1,35 +1,44 @@
 "use client";
 
+import { useDataGetter } from "@/hooks/useDataGetter";
 import {
+  Alert,
   Modal,
   ModalBody,
   ModalContent,
   ModalFooter,
   ModalHeader,
 } from "@heroui/react";
-import React from "react";
-import { Button } from "../ui/button";
 import { useRouter } from "next/navigation";
+import React from "react";
+import ActionButton from "../Buttons/ActionButton";
 
 interface CustomModalProps {
   isOpen: boolean;
   onOpenChange: () => void;
   setShowError: React.Dispatch<React.SetStateAction<boolean>>;
-  fetch: () => Promise<{ data: unknown; error: string | null }>;
   phoneNumber?: string;
+  fetch: () => Promise<{ data: unknown; error: string | null }>;
+  userError?: string | null;
 }
 
 const CustomModal = ({
   isOpen,
   onOpenChange,
   setShowError,
-  fetch,
   phoneNumber,
+  fetch,userError
 }: CustomModalProps) => {
   const router = useRouter();
+
   return (
     <div>
-      <Modal isOpen={isOpen} onOpenChange={onOpenChange} isDismissable={false}>
+      <Modal
+        isOpen={isOpen}
+        onOpenChange={onOpenChange}
+        isDismissable={false}
+        hideCloseButton={true}
+      >
         <ModalContent>
           {(onClose) => (
             <>
@@ -38,33 +47,45 @@ const CustomModal = ({
               </ModalHeader>
               <ModalBody>
                 <>
-                  <p className="font-semibold">با این شماره وارد شدید</p>
-                  <div className="number-box font-bold" color="primary">
-                    {phoneNumber}
-                  </div>
-                  <p className="mb-8">
-                    واریز و برداشت وجه معامله٬ فقط از طریق حساب بانکی متعلق به
-                    همین شماره امکان پذیر است
-                  </p>
+                  {!userError ? (
+                    <>
+                      <p className="font-semibold">با این شماره وارد شدید</p>
+                      <div className="number-box font-bold" color="primary">
+                        {phoneNumber}
+                      </div>
+                      <p className="mb-8">
+                        واریز و برداشت وجه معامله٬ فقط از طریق حساب بانکی متعلق
+                        به همین شماره امکان پذیر است
+                      </p>
+                    </>
+                  ) : (
+                    <div className="flex justify-center">
+                      <Alert
+                        color="danger"
+                        title={userError}
+                        className="shadow-lg rounded-xl px-4 py-3 text-sm w-full mx-auto text-center"
+                      />
+                    </div>
+                  )}
                 </>
               </ModalBody>
               <ModalFooter className="flex justify-center my-4">
-                <Button
-                  color="primary"
-                  className="w-full"
-                  onClick={async () => {
-                    const { error } = await fetch();
-                    // if (!error) {
-                    // onClose();
-                    router.push("/price-confirm");
-                    // } else {
-                    // setShowError(true);
-                    onClose();
-                    // }
-                  }}
-                >
-                  متوجه شدم
-                </Button>
+                {!userError ? (
+                  <ActionButton
+                    goNextText="متوجه شدم"
+                    onClick={async () => {
+                      const { error } = await fetch();
+                      if (error) {
+                        setShowError(true);
+                        return;
+                      }
+                      onClose();
+                      router.push("/price-confirm");
+                    }}
+                  />
+                ) : (
+                  <ActionButton goNextText="برگشت به دیوار" />
+                )}
               </ModalFooter>
             </>
           )}
