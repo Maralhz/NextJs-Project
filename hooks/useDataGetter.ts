@@ -1,6 +1,7 @@
 import { useState, useCallback } from "react";
-import { apiRequest } from "@/utils/apiRequest";
 import { AxiosError, Method } from "axios";
+import { ApiRequest } from "@/utils/apiRequest";
+
 
 interface UseDataGetterOptions {
   url: string;
@@ -42,7 +43,7 @@ export const useDataGetter = <T = unknown>(
       };
 
       try {
-        const response = await apiRequest({
+        const response = await ApiRequest({
           url,
           method,
           data: body,

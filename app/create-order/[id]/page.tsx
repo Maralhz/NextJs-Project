@@ -2,6 +2,7 @@
 
 import ActionButton from "@/components/Buttons/ActionButton";
 import Image from "next/image";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 
 export default function CreateOrder() {
@@ -15,7 +16,7 @@ export default function CreateOrder() {
     externalUrl.searchParams.set("client_id", "swamp-root-bell");
     externalUrl.searchParams.set(
       "redirect_uri",
-      "https://warningly-bregmatic-valentine.ngrok-free.dev/order"
+      "https://ink-ages-contributed-chronic.trycloudflare.com/order"
     );
     externalUrl.searchParams.set("scope", "USER_PHONE USER_ID");
     externalUrl.searchParams.set("state", `${id}`);
@@ -44,7 +45,17 @@ export default function CreateOrder() {
         </div>
       </div>
       <div className="px-6">
-        <ActionButton goNextText="شروع خرید" onClick={handleStart} />
+        <ActionButton
+          buttons={[
+            {
+              text: "شروع خرید",
+              onClick: handleStart,
+            },
+          ]}
+        />
+        {/* <Link href="/order">
+          <ActionButton goNextText="شروع خرید" />
+        </Link> */}
       </div>
     </main>
   );

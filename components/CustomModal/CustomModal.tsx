@@ -12,6 +12,8 @@ import {
 import { useRouter } from "next/navigation";
 import React from "react";
 import ActionButton from "../Buttons/ActionButton";
+import Link from "next/link";
+import { text } from "stream/consumers";
 
 interface CustomModalProps {
   isOpen: boolean;
@@ -27,7 +29,8 @@ const CustomModal = ({
   onOpenChange,
   setShowError,
   phoneNumber,
-  fetch,userError
+  fetch,
+  userError,
 }: CustomModalProps) => {
   const router = useRouter();
 
@@ -70,22 +73,28 @@ const CustomModal = ({
                 </>
               </ModalBody>
               <ModalFooter className="flex justify-center my-4">
-                {!userError ? (
-                  <ActionButton
+                {/* {!userError ? ( */}
+                  {/* <ActionButton
                     goNextText="متوجه شدم"
                     onClick={async () => {
-                      const { error } = await fetch();
-                      if (error) {
-                        setShowError(true);
-                        return;
-                      }
-                      onClose();
+                      // const { error } = await fetch();
+                      // if (error) {
+                      //   setShowError(true);
+                      //   return;
+                      // }
+                      // onClose();
                       router.push("/price-confirm");
                     }}
-                  />
-                ) : (
-                  <ActionButton goNextText="برگشت به دیوار" />
-                )}
+                    buttons={[
+                      text : "متوجه شدم",
+                      onClick
+                    ]}
+                  /> */}
+                {/* ) : (
+                  <Link href="/create-order/2432629455035">
+                    <ActionButton goNextText="برگشت به دیوار" hasMoreButtons={false}/>
+                  </Link>
+                )} */}
               </ModalFooter>
             </>
           )}

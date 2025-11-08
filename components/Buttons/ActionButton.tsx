@@ -1,37 +1,42 @@
 "use client";
 
+import { ReactNode } from "react";
 import { Button } from "../ui/button";
 
-interface Props {
-  goNextText?: string;
-  hasMoreButtons?: boolean;
-  goBackText?: string;
-  isDisabled?: boolean;
+interface ActionButtonItem {
+  text?: string;
+  icon?: ReactNode;
+  iconPosition?: "left" | "right";
   onClick?: () => void;
+  disabled?: boolean;
 }
 
-const ActionButton = ({
-  goNextText,
-  hasMoreButtons,
-  goBackText,
-  isDisabled,
-  onClick,
-}: Props) => {
+interface Props {
+  buttons: ActionButtonItem[]; // can be one or more buttons
+  smallSize?: boolean;
+}
+
+const ActionButton = ({ buttons, smallSize }: Props) => {
+  const buttonBaseClasses = `px-4 ${smallSize ? "py-2" : "py-6"} text-[18px]`;
+
   return (
-    <>
-      <Button
-        className={`px-4 py-6 ${hasMoreButtons ? "w-50" : "w-full"}`}
-        onClick={onClick}
-        disabled={isDisabled}
-        style={{
-          backgroundColor: isDisabled ? "var(--Header-gray)" : "",
-          fontSize: "18px",
-        }}
-      >
-        {goNextText}
-      </Button>
-      {hasMoreButtons && <Button>{goBackText}</Button>}
-    </>
+    <div className="flex flex-row gap-2 justify-around w-full">
+      {buttons.map((btn, index) => (
+        <Button
+          key={index}
+          className={`${buttonBaseClasses} ${buttons.length > 1 ? "w-1/2" : "w-full"}`}
+          onClick={btn.onClick}
+          disabled={btn.disabled}
+          style={{
+            backgroundColor: btn.disabled ? "var(--Header-gray)" : "",
+          }}
+        >
+          {btn.icon && btn.iconPosition === "left" && btn.icon}
+          {btn.text}
+          {btn.icon && btn.iconPosition === "right" && btn.icon}
+        </Button>
+      ))}
+    </div>
   );
 };
 

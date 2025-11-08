@@ -3,7 +3,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --Header-gray: #6c7278;
+  --gray: #6c7278;
   --radius: 0.625rem;
   --background: #dce4e8;
   --foreground: oklch(0.145 0 0);
@@ -12,8 +12,8 @@
   --popover-foreground: oklch(0.145 0 0);
   --primary: #015aff;
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
+  --secondary: #38383D;
+  --secondary-foreground:#44444A;
   --muted: oklch(0.97 0 0);
   --muted-foreground: oklch(0.556 0 0);
   --accent: oklch(0.97 0 0);
@@ -76,7 +76,7 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  --color-gray: var(--Header-gray);
+  --color-gray: var(--gray);
 }
 
 /* 
@@ -155,7 +155,7 @@ body {
   font-size: 14px;
 
   .title-header {
-    color: var(--Header-gray);
+    color: var(--gray);
     font-weight: 500;
     font-size: 18px;
   }
@@ -164,7 +164,7 @@ body {
     background-color: #9cd6ce;
     padding: 10px;
     border-radius: 10px;
-    color: #44444a;
+    color: var(--secondary-foreground);
   }
   .header-details {
     background-color: var(--card);

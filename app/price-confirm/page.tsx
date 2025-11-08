@@ -1,73 +1,105 @@
 "use client";
 
 import ActionButton from "@/components/Buttons/ActionButton";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-// import { Input } from "@heroui/react";
-import { ArrowLeft } from "lucide-react";
-import Image from "next/image";
+import { Textarea } from "@/components/ui/textarea";
+import { useDataGetter } from "@/hooks/useDataGetter";
+import { useUserStore } from "@/stores/useStore";
+import { AnchorIcon } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 
-const priceConfirmPage = () => {
+const PriceConfirmPage = () => {
+  const [value, setValue] = useState("");
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const onlyNumbers = e.target.value.replace(/\D/g, "");
+    const formatted =
+      onlyNumbers === "" ? "" : Number(onlyNumbers).toLocaleString("en-US");
+    setValue(formatted);
+  };
+
+  const { fetch, error, data } = useDataGetter({
+    url: "https://open-api.divar.ir/v1/open-platform/finder/post/",
+    method: "POST",
+    params: { token: 1 },
+  });
+
+  const userData = useUserStore((state) => state.userData);
+
+  console.log("userData", userData);
+
+  useEffect(() => {
+    if (userData) {
+      fetch({
+        headers: {
+          // "x-api-key": userData?.data?.user?.userId,
+        },
+      });
+    }
+  }, [userData]);
+
   return (
     <main className="flex flex-col min-h-screen">
-      {/* --- Header  --- */}
-      <header className="header-details w-full rounded-b-2xl shadow-sm p-4 flex items-center text-right justify-between [direction:ltr]">
-        <div className="flex items-center gap-2">
-          <button onClick={() => console.log("object")}>
-            <ArrowLeft className="w-5 h-5 text-gray" />
-          </button>
-          <span className="text-sm text-gray">جزئیات</span>
-        </div>
-        <div className="text-right">
-          <h2 className="text-sm font-semibold">
-            سه تخته فرش ۱۲ متری ۵۰۰ شانه
-          </h2>
-          <p className="text-xs text-gray">معامله امن از آگهی دیوار</p>
-        </div>
-      </header>
-
-      {/* --- Main content  --- */}
       <div className="flex-1">
-        <div className="flex flex-row p-6 my-10 w-full justify-around items-center gap-4">
-          <Input
-            placeholder="مبلغ ذکر شده در اگهی"
-            className="bg-card focus:bg-secondary text-black h-10"
-            disabled
-          />
-          <Button
-            className="rounded-md bg-card !px-1 !py-2"
-            onClick={() => console.log("object")}
-          >
-            <Image
-              src="/Logo/receive-square-2.png"
-              alt="transfer"
-              width={30}
-              height={30}
-              className="mx-auto "
-            />
-          </Button>
+        <h1 className="flex flex-row p-4 w-full justify-around items-center text-lg font-semibold text-secondary ">
+          سه تخته فرش ۱۲ متری ۵۰۰ شانه
+        </h1>
+        <hr className="rounded mx-auto w-1/3"></hr>
+        <div className="flex flex-row text-center justify-between p-4 text-md gap-4 font-bold text-secondary-foreground">
+          <p>مبلغ ذکر شده در آگهی</p>
+          <p>۱۸,۰۰۰,۰۰۰ تومان</p>
         </div>
-        <div className="flex flex-col items-start p-6 mb-2 w-full justify-start gap-1">
-          <Label
-            htmlFor="price"
-            className="text-sm font-medium text-gray-600 px-2"
-          >
-            مبلغ ذکر شده در آگهی
-          </Label>
-          <Input
-            placeholder="مبلغ ذکر شده در اگهی"
-            className="bg-card focus:bg-secondary !py-6"
+        <div className="px-6 mb-10">
+          <ActionButton
+            smallSize
+            buttons={[
+              {
+                text: "پرداخت کامل",
+                // icon=<AnchorIcon />,
+                iconPosition: "right",
+              },
+            ]}
           />
+        </div>
+        <div className="flex flex-col p-4 w-full justify-between gap-2 text-gray">
+          <Label htmlFor="message">مبلغ توافق شده</Label>
+          <div className="relative w-full">
+            <span className="absolute left-4 top-1/2 -translate-y-1/2">
+              ریال
+            </span>
+            <Input
+              id="amount"
+              className="bg-card text-gray p-6"
+              onChange={handleChange}
+              value={value}
+            />
+          </div>
+          <p className="text-muted-foreground text-sm mt-0">
+            حداقل 1,000 تومان - حداکثر 18,000,000 تومان
+          </p>
+        </div>
+        <div className="flex flex-col p-4 mb-10 w-full justify-between gap-2 text-gray">
+          <Label htmlFor="message">توضیحات</Label>
+          <Textarea className="bg-card text-gray p-4" />
         </div>
       </div>
 
       {/* --- Fixed confirm button --- */}
       <div className="px-6 mb-10">
-        <ActionButton goNextText="تایید و ادامه" />
+        <Link href="/payment-method">
+          <ActionButton
+            buttons={[
+              {
+                text: "تایید و ادامه",
+              },
+            ]}
+          />
+        </Link>
       </div>
     </main>
   );
 };
 
-export default priceConfirmPage;
+export default PriceConfirmPage;

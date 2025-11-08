@@ -3,8 +3,10 @@
 import ActionButton from "@/components/Buttons/ActionButton";
 import CustomModal from "@/components/CustomModal/CustomModal";
 import { useDataGetter } from "@/hooks/useDataGetter";
+import { useUserStore } from "@/stores/useStore";
 import { useDisclosure } from "@heroui/modal";
 import { Alert, Spinner } from "@heroui/react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 interface UserResponse {
   data: {
@@ -28,7 +30,7 @@ export default function Order() {
     error: createUserError,
     data: createUserData,
   } = useDataGetter<UserResponse>({
-    url: `users/api/v1/${provider}/callback-oauth`,
+    url: `users/v1/${provider}/callback-oauth`,
     method: "POST",
   });
 
@@ -40,7 +42,7 @@ export default function Order() {
     error: userError,
     data: userData,
   } = useDataGetter({
-    url: "orders/api/v1/divar/divar-order-update-user",
+    url: `orders/v1/${provider}/divar-order-update-user`,
     method: "POST",
     data: {
       userId: userId,
@@ -48,6 +50,17 @@ export default function Order() {
       orderId: state,
     },
   });
+
+  const setUserData = useUserStore((state) => state.setUserData);
+  useEffect(() => {
+    if (userData) {
+      setUserData(userData); 
+    }
+  }, [userData, setUserData]);
+
+  // useEffect(() => {
+  //      onOpen();
+  // })
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -108,7 +121,9 @@ export default function Order() {
             />
           </div>
           <div>
-            <ActionButton goNextText="برگشت به دیوار" />
+            <Link href="/create-order/2432629455035">
+              {/* <ActionButton goNextText="برگشت به دیوار" /> */}
+            </Link>
           </div>
         </>
       )}

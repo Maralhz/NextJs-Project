@@ -9,7 +9,7 @@ interface ApiRequestOptions {
   withCredentials?: boolean;
 }
 
-export const apiRequest = async ({
+export const ApiRequest = async ({
   url,
   method = "GET",
   data,
