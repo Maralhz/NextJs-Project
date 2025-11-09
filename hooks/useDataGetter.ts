@@ -3,8 +3,8 @@ import { AxiosError, Method } from "axios";
 import { ApiRequest } from "@/utils/apiRequest";
 
 
-interface UseDataGetterOptions {
-  url: string;
+interface UseDataGetterOptions<TParams = unknown> {
+  url: string | ((params: TParams) => string);
   method?: Method;
   data?: unknown;
   params?: Record<string, string | number | boolean>;
@@ -17,40 +17,46 @@ interface FetchResult<T> {
   error: string | null;
 }
 
-interface UseDataGetterReturn<T = unknown> {
+interface UseDataGetterReturn<T = unknown, TParams = unknown> {
   data: T | null;
   loading: boolean;
   error: string | null;
-  fetch: (options?: Partial<UseDataGetterOptions>) => Promise<FetchResult<T>>;
+  fetch: (options?: Partial<UseDataGetterOptions<TParams>> & { urlParams?: TParams }) => Promise<FetchResult<T>>;
 }
 
-export const useDataGetter = <T = unknown>(
-  defaultOptions: UseDataGetterOptions
-): UseDataGetterReturn<T> => {
+export const useDataGetter = <T = unknown, TParams = unknown>(
+  defaultOptions: UseDataGetterOptions<TParams>
+): UseDataGetterReturn<T, TParams> => {
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const fetch = useCallback(
-    async (options?: Partial<UseDataGetterOptions>): Promise<FetchResult<T>> => {
+    async (options?: Partial<UseDataGetterOptions<TParams>> & { urlParams?: TParams }): Promise<FetchResult<T>> => {
       setLoading(true);
       setError(null);
 
-      const { url, method = "GET", data: body, params, headers = {}, token } = {
+      const merged = {
         ...defaultOptions,
         ...options,
         headers: { ...defaultOptions.headers, ...options?.headers },
       };
 
+      // 👇 handle dynamic or static URL
+      const url =
+        typeof merged.url === "function"
+          ? merged.url(options?.urlParams as TParams)
+          : merged.url;
+
       try {
         const response = await ApiRequest({
           url,
-          method,
-          data: body,
-          params,
-          headers: token
-            ? { ...headers, Authorization: `Bearer ${token}` }
-            : headers,
+          method: merged.method || "GET",
+          data: merged.data,
+          params: merged.params,
+          headers: merged.token
+            ? { ...merged.headers, Authorization: `Bearer ${merged.token}` }
+            : merged.headers,
         });
 
         setData(response as T);
@@ -71,4 +77,3 @@ export const useDataGetter = <T = unknown>(
 
   return { data, loading, error, fetch };
 };
- 

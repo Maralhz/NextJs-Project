@@ -9,10 +9,11 @@ interface ActionButtonItem {
   iconPosition?: "left" | "right";
   onClick?: () => void;
   disabled?: boolean;
+  isBackButton?: boolean;
 }
 
 interface Props {
-  buttons: ActionButtonItem[]; // can be one or more buttons
+  buttons: ActionButtonItem[];
   smallSize?: boolean;
 }
 
@@ -21,21 +22,31 @@ const ActionButton = ({ buttons, smallSize }: Props) => {
 
   return (
     <div className="flex flex-row gap-2 justify-around w-full">
-      {buttons.map((btn, index) => (
-        <Button
-          key={index}
-          className={`${buttonBaseClasses} ${buttons.length > 1 ? "w-1/2" : "w-full"}`}
-          onClick={btn.onClick}
-          disabled={btn.disabled}
-          style={{
-            backgroundColor: btn.disabled ? "var(--Header-gray)" : "",
-          }}
-        >
-          {btn.icon && btn.iconPosition === "left" && btn.icon}
-          {btn.text}
-          {btn.icon && btn.iconPosition === "right" && btn.icon}
-        </Button>
-      ))}
+      {buttons.map((btn, index) => {
+        const bgColor = btn.isBackButton
+          ? "bg-dark-gray"
+          : btn.disabled
+          ? "bg-gray"
+          : "bg-primary";
+
+        return (
+          <Button
+            key={index}
+            className={`${buttonBaseClasses} 
+            ${buttons.length > 1 ? "w-1/2" : "w-full"} ${bgColor}`}
+            onClick={btn.onClick}
+            disabled={btn.disabled}
+          >
+            {btn.icon && btn.iconPosition === "left" && (
+              <span className="mr-2">{btn.icon}</span>
+            )}
+            {btn.text}
+            {btn.icon && btn.iconPosition === "right" && (
+              <span className="ml-2">{btn.icon}</span>
+            )}
+          </Button>
+        );
+      })}
     </div>
   );
 };

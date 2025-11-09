@@ -1,6 +1,5 @@
 "use client";
 
-import { useDataGetter } from "@/hooks/useDataGetter";
 import {
   Alert,
   Modal,
@@ -9,11 +8,11 @@ import {
   ModalFooter,
   ModalHeader,
 } from "@heroui/react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React from "react";
 import ActionButton from "../Buttons/ActionButton";
-import Link from "next/link";
-import { text } from "stream/consumers";
+import Image from "next/image";
 
 interface CustomModalProps {
   isOpen: boolean;
@@ -46,19 +45,36 @@ const CustomModal = ({
           {(onClose) => (
             <>
               <ModalHeader className="flex flex-col gap-1">
-                <p className="flex"> شماره موبایل</p>
+                <p className="flex justify-center mb-4">تایید شماره تلفن</p>
+                <hr></hr>
               </ModalHeader>
               <ModalBody>
                 <>
                   {!userError ? (
                     <>
-                      <p className="font-semibold">با این شماره وارد شدید</p>
-                      <div className="number-box font-bold" color="primary">
-                        {phoneNumber}
+                      <p className="flex font-semibold justify-start">
+                        با این شماره وارد شدید!!
+                      </p>
+                      <div className="number-box relative flex items-center font-bold justify-center">
+                        <span className="font-bold text-secondary">
+                          {phoneNumber}
+                        </span>
+                        <div className="absolute left-4">
+                          <Image
+                            src="/logo/mobile.svg"
+                            alt="logo"
+                            width={25}
+                            height={25}
+                            className="mx-auto"
+                          />
+                        </div>
                       </div>
-                      <p className="mb-8">
-                        واریز و برداشت وجه معامله٬ فقط از طریق حساب بانکی متعلق
-                        به همین شماره امکان پذیر است
+                      <p className="text-danger font-extrabold mb-4">توجه!!</p>
+                      <p className="mb-8 font-bold">
+                        واریز و برداشت وجه معامله، صرفاً از طریق حساب بانکی‌ای
+                        انجام می‌شود که به همین{" "}
+                        <span className="text-danger">شماره تلفن</span> تعلق
+                        دارد.
                       </p>
                     </>
                   ) : (
@@ -72,29 +88,39 @@ const CustomModal = ({
                   )}
                 </>
               </ModalBody>
-              <ModalFooter className="flex justify-center my-4">
-                {/* {!userError ? ( */}
-                  {/* <ActionButton
-                    goNextText="متوجه شدم"
-                    onClick={async () => {
-                      // const { error } = await fetch();
-                      // if (error) {
-                      //   setShowError(true);
-                      //   return;
-                      // }
-                      // onClose();
-                      router.push("/price-confirm");
-                    }}
+              <ModalFooter className="flex justify-center">
+                {!userError ? (
+                  <ActionButton
                     buttons={[
-                      text : "متوجه شدم",
-                      onClick
+                      {
+                        text: "متوجه شدم",
+                        onClick: async () => {
+                          const { error } = await fetch();
+                          if (error) {
+                            setShowError(true);
+                            return;
+                          }
+                          onClose();
+                          router.push("/price-confirm");
+                        },
+                      },
                     ]}
-                  /> */}
-                {/* ) : (
-                  <Link href="/create-order/2432629455035">
-                    <ActionButton goNextText="برگشت به دیوار" hasMoreButtons={false}/>
+                  />
+                ) : (
+                  <Link
+                    href="/create-order/2432629455035"
+                    className="block w-full"
+                  >
+                    <ActionButton
+                      buttons={[
+                        {
+                          text: "برگشت به دیوار",
+                          isBackButton: true,
+                        },
+                      ]}
+                    />
                   </Link>
-                )} */}
+                )}
               </ModalFooter>
             </>
           )}

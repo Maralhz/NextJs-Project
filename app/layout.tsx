@@ -48,7 +48,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={myFont.className}>
         <div className="flex justify-center w-full">
-          <div className="w-full max-w-[430px] min-w-[320px] mx-auto">
+          <div className="w-full max-w-[430px] min-w-[320px] mx-auto bg-background">
             {children}
           </div>
         </div>

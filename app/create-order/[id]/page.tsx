@@ -2,7 +2,6 @@
 
 import ActionButton from "@/components/Buttons/ActionButton";
 import Image from "next/image";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 
 export default function CreateOrder() {
@@ -16,7 +15,7 @@ export default function CreateOrder() {
     externalUrl.searchParams.set("client_id", "swamp-root-bell");
     externalUrl.searchParams.set(
       "redirect_uri",
-      "https://ink-ages-contributed-chronic.trycloudflare.com/order"
+      "https://tells-sampling-liberal-apt.trycloudflare.com/order"
     );
     externalUrl.searchParams.set("scope", "USER_PHONE USER_ID");
     externalUrl.searchParams.set("state", `${id}`);
@@ -25,7 +24,7 @@ export default function CreateOrder() {
 
   return (
     <main className="flex flex-col justify-around min-h-screen">
-      <div>
+      <div className="px-4">
         <Image
           src="/logo/logo_B.png"
           alt="logo"
@@ -33,18 +32,20 @@ export default function CreateOrder() {
           height={254}
           className="mx-auto"
         />
-        <div className="px-6">
-          <>
-            <h3 className="title-header">
-              برای جلوگیری از کلاهبرداری، از ویژگی «پرداخت امن پیش‌پال» استفاده
-              کن. پول تا وقتی کالا رو تحویل نگیری و از سالم بودنش مطمئن نشی، نزد
-              پیش‌پال امانت می‌مونه. بعد از تأیید، پیش‌پال پول رو به حساب
-              فروشنده منتقل می‌کنه.
-            </h3>
-          </>
+        <div className="flex flex-col justify-around gap-10">
+          <h3 className="title-header mb-8">
+            برای جلوگیری از کلاهبرداری، از ویژگی «پرداخت امن پیش‌پال» استفاده
+            کن. پول تا وقتی کالا رو تحویل نگیری و از سالم بودنش مطمئن نشی، نزد
+            پیش‌پال امانت می‌مونه. بعد از تأیید، پیش‌پال پول رو به حساب فروشنده
+            منتقل می‌کنه.
+          </h3>
+          <p className="text-muted font-bold">
+            <a className="text-primary">پیش‌پال،</a> پلی بین اعتماد و خرید
+            مطمئن.💎
+          </p>
         </div>
       </div>
-      <div className="px-6">
+      <div className="px-4">
         <ActionButton
           buttons={[
             {
@@ -53,9 +54,6 @@ export default function CreateOrder() {
             },
           ]}
         />
-        {/* <Link href="/order">
-          <ActionButton goNextText="شروع خرید" />
-        </Link> */}
       </div>
     </main>
   );

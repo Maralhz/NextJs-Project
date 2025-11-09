@@ -1,15 +1,27 @@
+// useStore.ts
 import { create } from "zustand";
+import { persist, createJSONStorage } from "zustand/middleware";
 
-interface UserStore {
-    userData: unknown;
-    setUserData: (data: unknown) => void;
-    clearUserData: () => void;
+interface UserState {
+  createUserData: unknown;
+  setCreateUserData: (data: unknown) => void;
+
+  userData: unknown;
+  setUserData: (data: unknown) => void;
 }
 
-export const useUserStore = create<UserStore>()(
+export const useUserStore = create<UserState>()(
+  persist(
     (set) => ({
-        userData: null,
-        setUserData: (data) => set({ userData: data }),
-        clearUserData: () => set({ userData: null }),
-    })
+      createUserData: null,
+      setCreateUserData: (data) => set({ createUserData: data }),
+
+      userData: null,
+      setUserData: (data) => set({ userData: data }),
+    }),
+    {
+      name: "user-session-storage", // key name
+      storage: createJSONStorage(() => sessionStorage), // <-- use sessionStorage
+    }
+  )
 );

@@ -6,6 +6,7 @@ import { useDataGetter } from "@/hooks/useDataGetter";
 import { useUserStore } from "@/stores/useStore";
 import { useDisclosure } from "@heroui/modal";
 import { Alert, Spinner } from "@heroui/react";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 interface UserResponse {
@@ -32,7 +33,7 @@ export default function Order() {
   } = useDataGetter<UserResponse>({
     url: `users/v1/${provider}/callback-oauth`,
     method: "POST",
-  });
+  }); // rest ouath ke azash user information
 
   const phoneNumber = createUserData?.data?.user?.phone;
   const userId = createUserData?.data?.user?.userId;
@@ -49,18 +50,23 @@ export default function Order() {
       phoneNumber: phoneNumber,
       orderId: state,
     },
-  });
+  }); //data = accesstoken ke baraye har taiid baraye divar estefade mishe
 
+  const setCreateUserData = useUserStore((state) => state.setCreateUserData);
   const setUserData = useUserStore((state) => state.setUserData);
+
+  useEffect(() => {
+    if (createUserData) {
+      setCreateUserData(createUserData); // store OAuth data
+    }
+  }, [createUserData, setCreateUserData]);
+
+  // After userFetch API completes
   useEffect(() => {
     if (userData) {
-      setUserData(userData); 
+      setUserData(userData); // store order update data
     }
   }, [userData, setUserData]);
-
-  // useEffect(() => {
-  //      onOpen();
-  // })
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -103,6 +109,27 @@ export default function Order() {
 
   return (
     <main className="flex flex-col justify-around min-h-screen">
+      <div className="px-4">
+        <Image
+          src="/logo/logo_B.png"
+          alt="logo"
+          width={254}
+          height={254}
+          className="mx-auto"
+        />
+        <div className="flex flex-col justify-around gap-10">
+          <h3 className="title-header mb-8">
+            برای جلوگیری از کلاهبرداری، از ویژگی «پرداخت امن پیش‌پال» استفاده
+            کن. پول تا وقتی کالا رو تحویل نگیری و از سالم بودنش مطمئن نشی، نزد
+            پیش‌پال امانت می‌مونه. بعد از تأیید، پیش‌پال پول رو به حساب فروشنده
+            منتقل می‌کنه.
+          </h3>
+          <p className="text-muted font-bold">
+            <a className="text-primary">پیش‌پال،</a> پلی بین اعتماد و خرید
+            مطمئن.💎
+          </p>
+        </div>
+      </div>
       <CustomModal
         setShowError={setShowError}
         onOpenChange={onOpenChange}
@@ -121,8 +148,17 @@ export default function Order() {
             />
           </div>
           <div>
-            <Link href="/create-order/2432629455035">
-              {/* <ActionButton goNextText="برگشت به دیوار" /> */}
+            <Link
+              href="/create-order/2432629455035"
+              className="block w-full p-6"
+            >
+              <ActionButton
+                buttons={[
+                  {
+                    text: "برگشت به دیوار",
+                  },
+                ]}
+              />
             </Link>
           </div>
         </>

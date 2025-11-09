@@ -9,7 +9,13 @@ export default function Home() {
       <div>
         <h1>Home Page</h1>
         <Link href="/create-order/7747305325936">
-          {/* <ActionButton goNextText="برو به صفحه معامله" /> */}
+          <ActionButton
+            buttons={[
+              {
+                text: "برو به صفحه معامله",
+              },
+            ]}
+          />
         </Link>
       </div>
     </main>
