@@ -19,7 +19,7 @@ interface CustomModalProps {
   onOpenChange: () => void;
   setShowError: React.Dispatch<React.SetStateAction<boolean>>;
   phoneNumber?: string;
-  fetch: () => Promise<{ data: unknown; error: string | null }>;
+  fetch: () => Promise<{ data: any; error: string | null }>;
   userError?: string | null;
 }
 

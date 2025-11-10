@@ -3,7 +3,7 @@ import axios, { Method } from "axios";
 interface ApiRequestOptions {
   url: string; // API endpoint (without base URL)
   method?: Method; // Any HTTP method
-  data?: unknown;  // Body payload for POST/PUT/PATCH
+  data?: any;  // Body payload for POST/PUT/PATCH
   params?: Record<string, string | number | boolean>; // Query parameters for GET, etc.
   headers?: Record<string, string>; // Optional custom headers
   withCredentials?: boolean;
@@ -33,7 +33,7 @@ export const ApiRequest = async ({
     });
 
     return response.data;
-  } catch (error: unknown) {
+  } catch (error: any) {
     console.error("API Request Error:", error);
     throw error;
   }

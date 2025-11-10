@@ -1,4 +1,15 @@
- @import "tw-animate-css";
- @import "./styles.scss";
- @import "tailwindcss";
- @config "../tailwind.config.js";
+@import "tw-animate-css";
+@import "./styles.scss";
+@import "tailwindcss";
+@config "../tailwind.config.js";
+
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Hide number input arrows in Firefox */
+input[type="number"] {
+  -moz-appearance: textfield;
+}

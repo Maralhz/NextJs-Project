@@ -10,6 +10,7 @@ interface ActionButtonItem {
   onClick?: () => void;
   disabled?: boolean;
   isBackButton?: boolean;
+  type?: "button" | "submit" | "reset";
 }
 
 interface Props {
@@ -32,6 +33,7 @@ const ActionButton = ({ buttons, smallSize }: Props) => {
         return (
           <Button
             key={index}
+            type={btn.type ?? "button"}
             className={`${buttonBaseClasses} 
             ${buttons.length > 1 ? "w-1/2" : "w-full"} ${bgColor}`}
             onClick={btn.onClick}

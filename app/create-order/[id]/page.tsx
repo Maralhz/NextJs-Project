@@ -15,7 +15,7 @@ export default function CreateOrder() {
     externalUrl.searchParams.set("client_id", "swamp-root-bell");
     externalUrl.searchParams.set(
       "redirect_uri",
-      "https://tells-sampling-liberal-apt.trycloudflare.com/order"
+      "https://weddings-hudson-connections-fare.trycloudflare.com/order"
     );
     externalUrl.searchParams.set("scope", "USER_PHONE USER_ID");
     externalUrl.searchParams.set("state", `${id}`);

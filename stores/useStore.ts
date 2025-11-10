@@ -3,11 +3,11 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 
 interface UserState {
-  createUserData: unknown;
-  setCreateUserData: (data: unknown) => void;
+  createUserData: any;
+  setCreateUserData: (data: any) => void;
 
-  userData: unknown;
-  setUserData: (data: unknown) => void;
+  userData: any;
+  setUserData: (data: any) => void;
 }
 
 export const useUserStore = create<UserState>()(

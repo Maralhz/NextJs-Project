@@ -3,10 +3,10 @@ import { AxiosError, Method } from "axios";
 import { ApiRequest } from "@/utils/apiRequest";
 
 
-interface UseDataGetterOptions<TParams = unknown> {
+interface UseDataGetterOptions<TParams = any> {
   url: string | ((params: TParams) => string);
   method?: Method;
-  data?: unknown;
+  data?: any;
   params?: Record<string, string | number | boolean>;
   headers?: Record<string, string>;
   token?: string;
@@ -17,14 +17,14 @@ interface FetchResult<T> {
   error: string | null;
 }
 
-interface UseDataGetterReturn<T = unknown, TParams = unknown> {
+interface UseDataGetterReturn<T = any, TParams = any> {
   data: T | null;
   loading: boolean;
   error: string | null;
   fetch: (options?: Partial<UseDataGetterOptions<TParams>> & { urlParams?: TParams }) => Promise<FetchResult<T>>;
 }
 
-export const useDataGetter = <T = unknown, TParams = unknown>(
+export const useDataGetter = <T = any, TParams = any>(
   defaultOptions: UseDataGetterOptions<TParams>
 ): UseDataGetterReturn<T, TParams> => {
   const [data, setData] = useState<T | null>(null);
@@ -51,7 +51,7 @@ export const useDataGetter = <T = unknown, TParams = unknown>(
       try {
         const response = await ApiRequest({
           url,
-          method: merged.method || "GET",
+          method: merged.method || "POST",
           data: merged.data,
           params: merged.params,
           headers: merged.token
@@ -61,7 +61,7 @@ export const useDataGetter = <T = unknown, TParams = unknown>(
 
         setData(response as T);
         return { data: response as T, error: null };
-      } catch (err: unknown) {
+      } catch (err: any) {
         let backendMessage = "خطای نامشخصی رخ داده است";
         if (err instanceof AxiosError) {
           backendMessage = err.response?.data?.message || backendMessage;

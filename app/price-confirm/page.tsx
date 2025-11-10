@@ -1,35 +1,19 @@
 "use client";
 
+import { OauthUserData, ProductData, tokenData } from "@/.next/types/api";
+import { IFormInput } from "@/.next/types/form";
 import ActionButton from "@/components/Buttons/ActionButton";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import ValidatedNumberInput from "@/components/ValidateNumberInput/ValidateNumberInput";
 import { useDataGetter } from "@/hooks/useDataGetter";
+import { usePriceValidation } from "@/hooks/usePriceValidation";
+import { useRialInput } from "@/hooks/useRialInput";
 import { useUserStore } from "@/stores/useStore";
 import Image from "next/image";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-
-interface OauthUserData {
-  data: {
-    user: {
-      productId: string;
-    };
-  };
-}
-interface tokenData {
-  data: {
-    access_token: string;
-  };
-}
-
-interface ProductData {
-  data: {
-    price: number;
-    productId?: string;
-    title?: string;
-  };
-} //fix these //TODO
+import { Controller, useForm } from "react-hook-form";
 
 const PriceConfirmPage = () => {
   const oauthUser = useUserStore(
@@ -38,10 +22,12 @@ const PriceConfirmPage = () => {
   const orderUser = useUserStore((state) => state.userData) as tokenData | null;
 
   const productId = oauthUser?.data?.user?.productId ?? ""; // in local sotarge saved with omitting when reload
-  
+
   const accessToken = orderUser?.data?.access_token; //in local sorage save wihtout omitting
-  // console.log("oauthUser", oauthUser?.data?.user?.productId);
-  // console.log("orderUser", orderUser?.data?.access_token);
+
+  const orderId = orderUser?.data?.orderId;
+
+  const router = useRouter();
 
   const {
     fetch,
@@ -50,7 +36,12 @@ const PriceConfirmPage = () => {
   } = useDataGetter<ProductData, string>({
     url: (productId: string) =>
       `/orders/v1/divar/get-product-data/${productId}`,
-    method: "POST",
+    token: accessToken,
+  });
+
+  const { fetch: updateFetch } = useDataGetter({
+    url: (orderId: any) =>
+      `orders/v1/divar/update-order-by-customer/${orderId}`,
     token: accessToken,
   });
 
@@ -60,78 +51,132 @@ const PriceConfirmPage = () => {
     }
   }, [productId, accessToken]);
 
-  const productTitle = productData?.data?.title;
-  const productPrice = productData?.data?.price;
-  // console.log("productTitle", productTitle);
-  // console.log("productPrice", productPrice);
+  const { title: productTitle, price: productPrice } = productData?.data ?? {};
 
-  const validatedInput = ValidatedNumberInput({
-    id: "amount",
-    label: "مبلغ توافق شده",
-    min: 10000,
-    max: productPrice,
-    unit: "تومان",
+  const {
+    handleSubmit,
+    control,
+    setValue,
+    formState: { errors },
+  } = useForm<IFormInput>({
+    defaultValues: {
+      amount: 0,
+      message: "",
+    },
   });
+
+  const onSubmit = async (values: IFormInput) => {
+    const basePrice = values.amount;
+    const description = values.message;
+
+    const { error } = await updateFetch({
+      urlParams: orderId,
+      data: { basePrice, description },
+    });
+    if (error) {
+      return;
+    }
+    router.push("/payment-method");
+  };
+
+  const validateAmount = usePriceValidation(productPrice ?? 0);
+
+  const { handleRialInputChange, formatRial } = useRialInput();
 
   return (
     <main className="flex flex-col min-h-screen">
-      <div className="flex-1 px-6">
-        <h1 className="flex flex-row p-4 w-full justify-around items-center text-lg font-semibold text-secondary mt-4">
-          {productTitle}
-        </h1>
-        <hr className="rounded mx-auto w-1/3"></hr>
-        <div className="flex flex-row text-center justify-between p-4 text-md gap-4 font-bold text-secondary-foreground">
-          <p>مبلغ ذکر شده در آگهی</p>
-          <p>
-            {productPrice
-              ? `${productPrice.toLocaleString("en-US")} ریال`
-              : "-"}
-          </p>
+      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col flex-1">
+        <div className="flex-1 px-6">
+          <h1 className="flex flex-row p-4 w-full justify-around items-center text-md font-bold text-secondary mt-4 border-y border-muted-foreground">
+            {productTitle}
+          </h1>
+          <div className="flex flex-col text-center justify-between p-4 text-md gap-4 font-bold">
+            <p className="text-gray">مبلغ ذکر شده در آگهی:</p>
+            <p className="text-secondary-foreground text-2xl">
+              {productPrice
+                ? `${productPrice.toLocaleString("en-US")} ریال`
+                : "-"}
+            </p>
+          </div>
+          <div className="px-6 mb-10">
+            <ActionButton
+              smallSize
+              buttons={[
+                {
+                  text: "پرداخت کامل",
+                  icon: (
+                    <Image
+                      src="/logo/receive.png"
+                      alt="logo"
+                      width={24}
+                      height={24}
+                      className="mx-auto"
+                    />
+                  ),
+                  iconPosition: "right",
+                  onClick: () => setValue("amount", productPrice ?? 0),
+                },
+              ]}
+            />
+          </div>
+          <div className="flex flex-col p-4 w-full justify-between gap-2 text-gray">
+            <Label htmlFor="message">مبلغ توافق شده</Label>
+
+            <div className="relative w-full">
+              <span className="absolute left-4 top-1/2 -translate-y-1/2">
+                ریال
+              </span>
+              <Controller
+                name="amount"
+                control={control}
+                rules={{
+                  required: "وارد کردن مبلغ الزامی است",
+                  validate: validateAmount,
+                }}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    type="text"
+                    className="bg-card text-gray p-6"
+                    value={field.value ? formatRial(field.value) : ""}
+                    onChange={(e) => handleRialInputChange(e, field.onChange)}
+                  />
+                )}
+              />
+            </div>
+            {errors.amount ? (
+              <p className="text-red-500 text-sm mt-1">
+                {errors.amount.message}
+              </p>
+            ) : (
+              <p className="text-muted-foreground text-sm mt-0">
+                حداقل 10,000 ریال - حداکثر{" "}
+                {productPrice?.toLocaleString("en-US") ?? "-"} ریال
+              </p>
+            )}
+          </div>
+          <div className="flex flex-col p-4 mb-10 w-full justify-between gap-2 text-gray">
+            <Label htmlFor="message">توضیحات</Label>
+            <Controller
+              name="message"
+              control={control}
+              render={({ field }) => (
+                <Textarea {...field} className="bg-card text-gray p-4" />
+              )}
+            />
+          </div>
         </div>
         <div className="px-6 mb-10">
-          <ActionButton
-            smallSize
-            buttons={[
-              {
-                text: "پرداخت کامل",
-                icon: (
-                  <Image
-                    src="/logo/receive.png"
-                    alt="logo"
-                    width={24}
-                    height={24}
-                    className="mx-auto"
-                  />
-                ),
-                iconPosition: "right",
-                onClick: () => {
-                  if (productPrice) validatedInput.setValue(productPrice);
-                },
-              },
-            ]}
-          />
-        </div>
-        <div className="flex flex-col p-4 w-full justify-between gap-2 text-gray">
-          {validatedInput.input}
-        </div>
-        <div className="flex flex-col p-4 mb-10 w-full justify-between gap-2 text-gray">
-          <Label htmlFor="message">توضیحات</Label>
-          <Textarea className="bg-card text-gray p-4" />
-        </div>
-      </div>
-
-      {/* --- Fixed confirm button --- */}
-      <div className="px-6 mb-10">
-        <Link href="/payment-method">
           <ActionButton
             buttons={[
               {
                 text: "تایید و ادامه",
+                type: "submit",
               },
             ]}
           />
-        </Link>
-      </div>
+        </div>
+      </form>
     </main>
   );
 };

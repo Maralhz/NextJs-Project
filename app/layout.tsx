@@ -6,38 +6,57 @@ import localFont from "next/font/local";
 const myFont = localFont({
   src: [
     {
-      path: "./fonts/Dana-Thin.woff2",
+      path: "./fonts/IRANSansXFaNum-Thin.ttf",
       weight: "100",
       style: "normal",
     },
     {
-      path: "./fonts/Dana-UltraLight.woff2",
+      path: "./fonts/IRANSansXFaNum-UltraLight.ttf",
       weight: "200",
       style: "normal",
     },
     {
-      path: "./fonts/Dana-Light.woff2",
+      path: "./fonts/IRANSansXFaNum-Light.ttf",
       weight: "300",
       style: "normal",
     },
     {
-      path: "./fonts/Dana-Regular.woff2",
+      path: "./fonts/IRANSansXFaNum-Regular.ttf",
       weight: "400",
       style: "normal",
     },
     {
-      path: "./fonts/Dana-Medium.woff2",
+      path: "./fonts/IRANSansXFaNum-Medium.ttf",
       weight: "500",
       style: "normal",
     },
     {
-      path: "./fonts/Dana-Bold.woff2",
+      path: "./fonts/IRANSansXFaNum-DemiBold.ttf",
+      weight: "600",
+      style: "normal",
+    },
+    {
+      path: "./fonts/IRANSansXFaNum-Bold.ttf",
       weight: "700",
+      style: "normal",
+    },
+    {
+      path: "./fonts/IRANSansXFaNum-ExtraBold.ttf",
+      weight: "800",
+      style: "normal",
+    },
+    {
+      path: "./fonts/IRANSansXFaNum-Heavy.ttf",
+      weight: "900",
+      style: "normal",
+    },
+    {
+      path: "./fonts/IRANSansXFaNum-Black.ttf",
+      weight: "950",
       style: "normal",
     },
   ],
 });
-
 
 export default function RootLayout({
   children,
