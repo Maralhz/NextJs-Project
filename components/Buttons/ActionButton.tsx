@@ -25,17 +25,27 @@ const ActionButton = ({ buttons, smallSize }: Props) => {
     <div className="flex flex-row gap-2 justify-around w-full">
       {buttons.map((btn, index) => {
         const bgColor = btn.isBackButton
-          ? "bg-dark-gray"
+          ? "bg-gray hover:bg-dark-gray"
           : btn.disabled
           ? "bg-gray"
           : "bg-primary";
 
+        // Determine width
+        let widthClass = "w-full"; // default
+        if (buttons.length === 2) {
+          const hasBackButton = buttons.some((b) => b.isBackButton);
+          if (hasBackButton) {
+            widthClass = btn.isBackButton ? "w-1/3" : "w-2/3";
+          } else {
+            widthClass = "w-1/2";
+          }
+        }
+
         return (
-          <Button
+         <Button
             key={index}
             type={btn.type ?? "button"}
-            className={`${buttonBaseClasses} 
-            ${buttons.length > 1 ? "w-1/2" : "w-full"} ${bgColor}`}
+            className={`${buttonBaseClasses} ${widthClass} ${bgColor}`}
             onClick={btn.onClick}
             disabled={btn.disabled}
           >

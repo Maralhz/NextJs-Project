@@ -5,10 +5,10 @@ import Link from "next/link";
 
 export default function Home() {
   return (
-    <main className="flex flex-col justify-around min-h-screen">
+    <main className="main-container justify-around">
       <div>
         <h1>Home Page</h1>
-        <Link href="/create-order/7747305325936">
+        <Link href="/create-order/7315094155128">
           <ActionButton
             buttons={[
               {

@@ -10,6 +10,7 @@ import { useDataGetter } from "@/hooks/useDataGetter";
 import { usePriceValidation } from "@/hooks/usePriceValidation";
 import { useRialInput } from "@/hooks/useRialInput";
 import { useUserStore } from "@/stores/useStore";
+import { Alert } from "@heroui/react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -29,11 +30,7 @@ const PriceConfirmPage = () => {
 
   const router = useRouter();
 
-  const {
-    fetch,
-    error,
-    data: productData,
-  } = useDataGetter<ProductData, string>({
+  const { fetch, data: productData } = useDataGetter<ProductData, string>({
     url: (productId: string) =>
       `/orders/v1/divar/get-product-data/${productId}`,
     token: accessToken,
@@ -74,9 +71,15 @@ const PriceConfirmPage = () => {
       data: { basePrice, description },
     });
     if (error) {
-      return;
+      <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 animate-slide-down">
+        <Alert
+          color="danger"
+          title={error}
+          className="shadow-lg rounded-xl px-4 py-3 text-sm max-w-sm w-[90vw] sm:w-auto"
+        />
+      </div>;
     }
-    router.push("/payment-method");
+    router.push(`/payment-method/${orderId}`);
   };
 
   const validateAmount = usePriceValidation(productPrice ?? 0);
@@ -84,7 +87,7 @@ const PriceConfirmPage = () => {
   const { handleRialInputChange, formatRial } = useRialInput();
 
   return (
-    <main className="flex flex-col min-h-screen">
+    <main className="price-confirm main-container">
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col flex-1">
         <div className="flex-1 px-6">
           <h1 className="flex flex-row p-4 w-full justify-around items-center text-md font-bold text-secondary mt-4 border-y border-muted-foreground">
@@ -98,7 +101,7 @@ const PriceConfirmPage = () => {
                 : "-"}
             </p>
           </div>
-          <div className="px-6 mb-10">
+          <div className="px-6 mb-5">
             <ActionButton
               smallSize
               buttons={[
@@ -166,7 +169,7 @@ const PriceConfirmPage = () => {
             />
           </div>
         </div>
-        <div className="px-6 mb-10">
+        <div className="sticky-footer">
           <ActionButton
             buttons={[
               {

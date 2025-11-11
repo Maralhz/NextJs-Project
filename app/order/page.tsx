@@ -108,7 +108,7 @@ export default function Order() {
   }
 
   return (
-    <main className="flex flex-col justify-around min-h-screen">
+    <main className="order main-container justify-around">
       <div className="px-4">
         <Image
           src="/logo/logo_B.png"
@@ -119,10 +119,10 @@ export default function Order() {
         />
         <div className="flex flex-col justify-around gap-10">
           <h3 className="title-header mb-8">
-            برای جلوگیری از کلاهبرداری، از ویژگی «پرداخت امن پیش‌پال» استفاده
-            کن. پول تا وقتی کالا رو تحویل نگیری و از سالم بودنش مطمئن نشی، نزد
-            پیش‌پال امانت می‌مونه. بعد از تأیید، پیش‌پال پول رو به حساب فروشنده
-            منتقل می‌کنه.
+            برای حفظ امنیت معاملات، از قابلیت «پرداخت امن پیش‌پال» استفاده کنید.
+            وجه پرداختی تا زمان تحویل کالا و تأیید سلامت آن، به‌صورت امانت نزد
+            پیش‌پال نگهداری می‌شود. پس از تأیید خریدار، مبلغ به حساب فروشنده
+            واریز خواهد شد.
           </h3>
           <p className="text-muted font-bold">
             <a className="text-primary">پیش‌پال،</a> پلی بین اعتماد و خرید

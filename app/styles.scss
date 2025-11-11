@@ -19,8 +19,12 @@
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --danger: #dc4759;
-  --dark-gray: #6e6e74;
+  --light-danger: #dc475811;
+  --dark-gray: #777a7c;
+  --light-gray: rgb(204, 200, 200);
+  --very-light-gray: rgb(235, 237, 238);
   --hr: #9a9aa0;
+  --blue-title: #005aff;
 }
 
 /* 
@@ -46,9 +50,13 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-danger: var(--danger);
+  --color-light-danger: var(--light-danger);
   --color-dark-gray: var(--dark-gray);
+  --color-light-gray: var(--light-gray);
   --color-gray: var(--gray);
   --color-hr: var(--hr);
+  --color-blue-title: var(--blue-title);
+  --color-very-light-gray: var(--very-light-gray);
 }
 
 /* 
@@ -114,5 +122,26 @@ body {
   }
   .header-details {
     background-color: var(--card);
+  }
+  .sticky-footer {
+    position: sticky;
+    bottom: 0;
+    width: 100%;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+    background-color: transparent;
+    backdrop-filter: blur(4px);
+    z-index: 5;
+  }
+  .main-container {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  .checkbox-message {
+    font-size: 12px;
+    font-weight: bold;
   }
 }
