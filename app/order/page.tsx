@@ -1,11 +1,12 @@
 "use client";
 
-import ActionButton from "@/components/Buttons/ActionButton";
+import ActionButton from "@/components/ActionButton/ActionButton";
 import CustomModal from "@/components/CustomModal/CustomModal";
+import Notification from "@/components/Notification/Notification";
 import { useDataGetter } from "@/hooks/useDataGetter";
 import { useUserStore } from "@/stores/useStore";
 import { useDisclosure } from "@heroui/modal";
-import { Alert, Spinner } from "@heroui/react";
+import { Spinner } from "@heroui/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -137,16 +138,12 @@ export default function Order() {
         phoneNumber={phoneNumber}
         fetch={userFetch}
         userError={userError}
+        title="تایید شماره تلفن"
+        topMessage="شما با این شماره وارد شدید!!"
       />
       {createUserError && showError && (
         <>
-          <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 animate-slide-down">
-            <Alert
-              color="danger"
-              title={createUserError}
-              className="shadow-lg rounded-xl px-4 py-3 text-sm max-w-sm w-[90vw] sm:w-auto"
-            />
-          </div>
+          <Notification title={createUserError} color="danger" fixed />
           <div>
             <Link
               href="/create-order/2432629455035"

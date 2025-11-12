@@ -18,6 +18,7 @@
   --muted-foreground: oklch(0.556 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
+  --cancel: #c65468;
   --danger: #dc4759;
   --light-danger: #dc475811;
   --dark-gray: #777a7c;
@@ -25,6 +26,7 @@
   --very-light-gray: rgb(235, 237, 238);
   --hr: #9a9aa0;
   --blue-title: #005aff;
+  --cyan: #0fb1a6;
 }
 
 /* 
@@ -50,11 +52,13 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-danger: var(--danger);
+  --color-cancel: var(--cancel);
   --color-light-danger: var(--light-danger);
   --color-dark-gray: var(--dark-gray);
   --color-light-gray: var(--light-gray);
   --color-gray: var(--gray);
   --color-hr: var(--hr);
+  --color-cyan: var(--cyan);
   --color-blue-title: var(--blue-title);
   --color-very-light-gray: var(--very-light-gray);
 }
@@ -143,5 +147,13 @@ body {
   .checkbox-message {
     font-size: 12px;
     font-weight: bold;
+  }
+  .congrats {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+  .success-card {
+    border: 1px solid var(--hr);
   }
 }

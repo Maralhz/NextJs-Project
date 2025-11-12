@@ -1,8 +1,9 @@
 "use client";
 
-import { OauthUserData, ProductData, tokenData } from "@/.next/types/api";
+import { IOauthUserData, IProductData, ITokenData } from "@/.next/types/api";
 import { IFormInput } from "@/.next/types/form";
-import ActionButton from "@/components/Buttons/ActionButton";
+import ActionButton from "@/components/ActionButton/ActionButton";
+import Notification from "@/components/Notification/Notification";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -10,17 +11,19 @@ import { useDataGetter } from "@/hooks/useDataGetter";
 import { usePriceValidation } from "@/hooks/usePriceValidation";
 import { useRialInput } from "@/hooks/useRialInput";
 import { useUserStore } from "@/stores/useStore";
-import { Alert } from "@heroui/react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { API_ENDPOINTS } from "./meta/constants";
 
 const PriceConfirmPage = () => {
   const oauthUser = useUserStore(
-    (state) => state.createUserData as OauthUserData | null
+    (state) => state.createUserData as IOauthUserData | null
   );
-  const orderUser = useUserStore((state) => state.userData) as tokenData | null;
+  const orderUser = useUserStore(
+    (state) => state.userData
+  ) as ITokenData | null;
 
   const productId = oauthUser?.data?.user?.productId ?? ""; // in local sotarge saved with omitting when reload
 
@@ -30,15 +33,30 @@ const PriceConfirmPage = () => {
 
   const router = useRouter();
 
-  const { fetch, data: productData } = useDataGetter<ProductData, string>({
-    url: (productId: string) =>
-      `/orders/v1/divar/get-product-data/${productId}`,
+  const { fetch, data: productData } = useDataGetter<IProductData>({
+    url: API_ENDPOINTS.getProductData,
+    token: accessToken,
+  });
+  const [showError, setShowError] = useState(false);
+
+  const { fetch: getFetch, data: getData } = useDataGetter({
+    url: API_ENDPOINTS.get,
     token: accessToken,
   });
 
-  const { fetch: updateFetch } = useDataGetter({
-    url: (orderId: any) =>
-      `orders/v1/divar/update-order-by-customer/${orderId}`,
+  // useEffect(() => {
+  //   if (productId && accessToken) {
+  //     fetch({ urlParams: productId });
+  //   }
+  // }, [productId, accessToken]);
+  // console.log("get",getData)
+
+  const {
+    fetch: createOrUpdateFetch,
+    error: createOrUpdateError,
+    data: createOrUpdateData,
+  } = useDataGetter({
+    url: getData ? API_ENDPOINTS.update : API_ENDPOINTS.create,
     token: accessToken,
   });
 
@@ -62,24 +80,22 @@ const PriceConfirmPage = () => {
     },
   });
 
-  const onSubmit = async (values: IFormInput) => {
-    const basePrice = values.amount;
-    const description = values.message;
-
-    const { error } = await updateFetch({
-      urlParams: orderId,
-      data: { basePrice, description },
+  const onSubmit = async ({
+    amount: paymentAmount,
+    message: description,
+  }: IFormInput) => {
+    const { error, data } = await createOrUpdateFetch({
+      data: getData
+        ? { id: orderId, paymentAmount }
+        : { paymentAmount, description, orderId },
     });
+
     if (error) {
-      <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 animate-slide-down">
-        <Alert
-          color="danger"
-          title={error}
-          className="shadow-lg rounded-xl px-4 py-3 text-sm max-w-sm w-[90vw] sm:w-auto"
-        />
-      </div>;
+      setShowError(true);
+      return;
     }
-    router.push(`/payment-method/${orderId}`);
+    const publicId = data?.data?.paymentPublicId;
+    router.push(`/payment-method/${publicId}`);
   };
 
   const validateAmount = usePriceValidation(productPrice ?? 0);
@@ -89,6 +105,7 @@ const PriceConfirmPage = () => {
   return (
     <main className="price-confirm main-container">
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col flex-1">
+        {showError && <Notification title={createOrUpdateError} fixed />}
         <div className="flex-1 px-6">
           <h1 className="flex flex-row p-4 w-full justify-around items-center text-md font-bold text-secondary mt-4 border-y border-muted-foreground">
             {productTitle}
@@ -110,7 +127,7 @@ const PriceConfirmPage = () => {
                   icon: (
                     <Image
                       src="/logo/receive.png"
-                      alt="logo"
+                      alt="transfer"
                       width={24}
                       height={24}
                       className="mx-auto"
@@ -148,7 +165,7 @@ const PriceConfirmPage = () => {
               />
             </div>
             {errors.amount ? (
-              <p className="text-red-500 text-sm mt-1">
+              <p className="text-danger text-sm mt-1">
                 {errors.amount.message}
               </p>
             ) : (

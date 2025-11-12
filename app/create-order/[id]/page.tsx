@@ -1,6 +1,6 @@
 "use client";
 
-import ActionButton from "@/components/Buttons/ActionButton";
+import ActionButton from "@/components/ActionButton/ActionButton";
 import Image from "next/image";
 import { useParams, useSearchParams } from "next/navigation";
 
@@ -20,7 +20,7 @@ export default function CreateOrder() {
     externalUrl.searchParams.set("client_id", "swamp-root-bell");
     externalUrl.searchParams.set(
       "redirect_uri",
-      "https://sitting-seem-ireland-basketball.trycloudflare.com/order"
+      "https://treatment-jam-citysearch-idle.trycloudflare.com/order"
     );
     externalUrl.searchParams.set(
       "scope",
@@ -29,7 +29,7 @@ export default function CreateOrder() {
     externalUrl.searchParams.set("state", `${id}`);
     window.location.href = externalUrl.toString();
   };
-  console.log("chat", chat);
+  
   return (
     <main className="create-order main-container justify-around">
       <div className="px-4">

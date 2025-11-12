@@ -11,8 +11,9 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React from "react";
-import ActionButton from "../Buttons/ActionButton";
 import Image from "next/image";
+import ActionButton from "../ActionButton/ActionButton";
+import Notification from "../Notification/Notification";
 
 interface CustomModalProps {
   isOpen: boolean;
@@ -21,6 +22,9 @@ interface CustomModalProps {
   phoneNumber?: string;
   fetch: () => Promise<{ data: any; error: string | null }>;
   userError?: string | null;
+  title?: string;
+  topMessage?: string;
+  nationalCode?: string;
 }
 
 const CustomModal = ({
@@ -30,103 +34,115 @@ const CustomModal = ({
   phoneNumber,
   fetch,
   userError,
+  title,
+  topMessage,
+  nationalCode,
 }: CustomModalProps) => {
   const router = useRouter();
 
   return (
-    <div>
-      <Modal
-        isOpen={isOpen}
-        onOpenChange={onOpenChange}
-        isDismissable={false}
-        hideCloseButton={true}
-      >
-        <ModalContent>
-          {(onClose) => (
-            <>
-              <ModalHeader className="flex flex-col gap-1">
-                <p className="flex justify-center mb-4">تایید شماره تلفن</p>
-                <hr></hr>
-              </ModalHeader>
-              <ModalBody>
+    <Modal
+      isOpen={isOpen}
+      onOpenChange={onOpenChange}
+      isDismissable={false}
+      hideCloseButton={true}
+    >
+      <ModalContent>
+        {(onClose) => (
+          <>
+            <ModalHeader className="flex flex-col gap-1">
+              <p className="flex justify-center mb-4">{title}</p>
+              <hr></hr>
+            </ModalHeader>
+            <ModalBody>
+              {!userError ? (
                 <>
-                  {!userError ? (
-                    <>
-                      <p className="flex font-semibold justify-start">
-                        با این شماره وارد شدید!!
-                      </p>
-                      <div className="number-box relative flex items-center font-bold justify-center">
+                  <p className="flex font-semibold justify-center">
+                    {topMessage}
+                  </p>
+                  <div className="number-box relative flex items-center font-bold justify-center">
+                    {phoneNumber ? (
+                      <>
                         <span className="font-bold text-secondary">
                           {phoneNumber}
                         </span>
                         <div className="absolute left-4">
                           <Image
                             src="/logo/mobile.svg"
-                            alt="logo"
+                            alt="phone-number"
                             width={25}
                             height={25}
                             className="mx-auto"
                           />
                         </div>
-                      </div>
-                      <p className="text-danger font-extrabold mb-4">توجه!!</p>
-                      <p className="mb-8 font-bold">
-                        واریز و برداشت وجه معامله، صرفاً از طریق حساب بانکی‌ای
-                        انجام می‌شود که به همین{" "}
-                        <span className="text-danger">شماره تلفن</span> تعلق
-                        دارد.
-                      </p>
-                    </>
+                      </>
+                    ) : (
+                      <span className="font-bold text-secondary">
+                        {nationalCode}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-danger font-extrabold mb-4">توجه!!</p>
+                  {phoneNumber ? (
+                    <p className="mb-8 font-bold">
+                      واریز و برداشت وجه معامله، صرفاً از طریق حساب بانکی‌ای
+                      انجام می‌شود که به همین{" "}
+                      <span className="text-danger">شماره تلفن</span> تعلق دارد.
+                    </p>
                   ) : (
-                    <div className="flex justify-center">
-                      <Alert
-                        color="danger"
-                        title={userError}
-                        className="shadow-lg rounded-xl px-4 py-3 text-sm w-full mx-auto text-center"
-                      />
-                    </div>
+                    <p className="mb-8 font-bold">
+                      کدملی که وارد میکنید باید متعلق به این شماره باشد{" "}
+                      <span className="text-danger">{phoneNumber}</span> تعلق
+                      دارد.
+                    </p>
                   )}
                 </>
-              </ModalBody>
-              <ModalFooter className="flex justify-center">
-                {!userError ? (
+              ) : (
+                <Notification title={userError} />
+              )}
+            </ModalBody>
+            <ModalFooter className="flex justify-center">
+              {!userError ? (
+                <ActionButton
+                  buttons={[
+                    {
+                      text: phoneNumber ? "متوجه شدم" : "تایید و استعلام",
+                      onClick: async () => {
+                        const { error } = await fetch();
+                        if (error && phoneNumber) {
+                          setShowError(true);
+                          return;
+                        }
+                        onClose();
+                        {
+                          phoneNumber
+                            ? router.push("/price-confirm")
+                            : router.push("/transaction-confirmation");
+                        }
+                      },
+                    },
+                  ]}
+                />
+              ) : (
+                <Link
+                  href="/create-order/2432629455035"
+                  className="block w-full"
+                >
                   <ActionButton
                     buttons={[
                       {
-                        text: "متوجه شدم",
-                        onClick: async () => {
-                          const { error } = await fetch();
-                          if (error) {
-                            setShowError(true);
-                            return;
-                          }
-                          onClose();
-                          router.push("/price-confirm");
-                        },
+                        text: "برگشت به دیوار",
+                        isBackButton: true,
                       },
                     ]}
                   />
-                ) : (
-                  <Link
-                    href="/create-order/2432629455035"
-                    className="block w-full"
-                  >
-                    <ActionButton
-                      buttons={[
-                        {
-                          text: "برگشت به دیوار",
-                          isBackButton: true,
-                        },
-                      ]}
-                    />
-                  </Link>
-                )}
-              </ModalFooter>
-            </>
-          )}
-        </ModalContent>
-      </Modal>
-    </div>
+                </Link>
+              )}
+            </ModalFooter>
+          </>
+        )}
+      </ModalContent>
+    </Modal>
   );
 };
 

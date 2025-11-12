@@ -1,6 +1,6 @@
 "use client";
 
-import ActionButton from "@/components/Buttons/ActionButton";
+import ActionButton from "@/components/ActionButton/ActionButton";
 import Link from "next/link";
 
 export default function Home() {

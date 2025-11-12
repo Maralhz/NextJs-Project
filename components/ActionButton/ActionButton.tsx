@@ -11,6 +11,7 @@ interface ActionButtonItem {
   disabled?: boolean;
   isBackButton?: boolean;
   type?: "button" | "submit" | "reset";
+  isCancelButton?: boolean;
 }
 
 interface Props {
@@ -28,21 +29,23 @@ const ActionButton = ({ buttons, smallSize }: Props) => {
           ? "bg-gray hover:bg-dark-gray"
           : btn.disabled
           ? "bg-gray"
+          :btn.isCancelButton 
+          ? "bg-danger hover:bg-cancel"
           : "bg-primary";
 
         // Determine width
         let widthClass = "w-full"; // default
         if (buttons.length === 2) {
-          const hasBackButton = buttons.some((b) => b.isBackButton);
+          const hasBackButton = buttons.some((b) => b.isBackButton || b.isCancelButton);
           if (hasBackButton) {
-            widthClass = btn.isBackButton ? "w-1/3" : "w-2/3";
+            widthClass = btn.isBackButton || btn.isCancelButton ? "w-1/3" : "w-2/3";
           } else {
             widthClass = "w-1/2";
           }
         }
 
         return (
-         <Button
+          <Button
             key={index}
             type={btn.type ?? "button"}
             className={`${buttonBaseClasses} ${widthClass} ${bgColor}`}
