@@ -20,7 +20,7 @@ export default function CreateOrder() {
     externalUrl.searchParams.set("client_id", "swamp-root-bell");
     externalUrl.searchParams.set(
       "redirect_uri",
-      "https://treatment-jam-citysearch-idle.trycloudflare.com/order"
+      "https://yourself-numeric-pas-lamps.trycloudflare.com/order"
     );
     externalUrl.searchParams.set(
       "scope",

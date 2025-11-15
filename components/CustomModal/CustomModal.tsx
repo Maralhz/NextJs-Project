@@ -117,7 +117,7 @@ const CustomModal = ({
                         {
                           phoneNumber
                             ? router.push("/price-confirm")
-                            : router.push("/transaction-confirmation");
+                            : router.push("/sale-confirmation");
                         }
                       },
                     },

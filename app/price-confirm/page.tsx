@@ -18,51 +18,41 @@ import { Controller, useForm } from "react-hook-form";
 import { API_ENDPOINTS } from "./meta/constants";
 
 const PriceConfirmPage = () => {
-  const oauthUser = useUserStore(
-    (state) => state.createUserData as IOauthUserData | null
-  );
   const orderUser = useUserStore(
     (state) => state.userData
   ) as ITokenData | null;
 
-  const productId = oauthUser?.data?.user?.productId ?? ""; // in local sotarge saved with omitting when reload
-
   const accessToken = orderUser?.data?.access_token; //in local sorage save wihtout omitting
+
+  const productId = orderUser?.data?.productId;
+
+  const paymentPublicId = orderUser?.data?.paymentPublicId;
 
   const orderId = orderUser?.data?.orderId;
 
-  const router = useRouter();
-
-  const { fetch, data: productData } = useDataGetter<IProductData>({
-    url: API_ENDPOINTS.getProductData,
-    token: accessToken,
-  });
   const [showError, setShowError] = useState(false);
 
-  const { fetch: getFetch, data: getData } = useDataGetter({
-    url: API_ENDPOINTS.get,
+  const router = useRouter();
+
+  const { fetch: fetchProdcutData, data: productData } =
+    useDataGetter<IProductData>({
+      url: API_ENDPOINTS.getProductData,
+      token: accessToken,
+    });
+
+  const { fetch: createFetch, error: createError } = useDataGetter({
+    url: API_ENDPOINTS.create,
     token: accessToken,
   });
 
-  // useEffect(() => {
-  //   if (productId && accessToken) {
-  //     fetch({ urlParams: productId });
-  //   }
-  // }, [productId, accessToken]);
-  // console.log("get",getData)
-
-  const {
-    fetch: createOrUpdateFetch,
-    error: createOrUpdateError,
-    data: createOrUpdateData,
-  } = useDataGetter({
-    url: getData ? API_ENDPOINTS.update : API_ENDPOINTS.create,
-    token: accessToken,
-  });
+  if (paymentPublicId) {
+    router.push(`/payment-method/${paymentPublicId}`);
+    return null;
+  }
 
   useEffect(() => {
     if (productId && accessToken) {
-      fetch({ urlParams: productId });
+      fetchProdcutData({ urlParams: productId });
     }
   }, [productId, accessToken]);
 
@@ -84,10 +74,8 @@ const PriceConfirmPage = () => {
     amount: paymentAmount,
     message: description,
   }: IFormInput) => {
-    const { error, data } = await createOrUpdateFetch({
-      data: getData
-        ? { id: orderId, paymentAmount }
-        : { paymentAmount, description, orderId },
+    const { error, data } = await createFetch({
+      data: { paymentAmount, description, orderId },
     });
 
     if (error) {
@@ -105,7 +93,7 @@ const PriceConfirmPage = () => {
   return (
     <main className="price-confirm main-container">
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col flex-1">
-        {showError && <Notification title={createOrUpdateError} fixed />}
+        {showError && <Notification title={createError} fixed />}
         <div className="flex-1 px-6">
           <h1 className="flex flex-row p-4 w-full justify-around items-center text-md font-bold text-secondary mt-4 border-y border-muted-foreground">
             {productTitle}

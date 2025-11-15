@@ -24,12 +24,13 @@ const persianDigitMap: Record<string, string> = {
   "٩": "9",
 };
 
-const convertPersianToEnglish = (value: string) =>
-  value.replace(/[۰-۹٠-٩]/g, (d) => persianDigitMap[d] ?? d);
+// Defensive conversion
+const convertPersianToEnglish = (value?: string | null) =>
+  value?.replace(/[۰-۹٠-٩]/g, (d) => persianDigitMap[d] ?? d) ?? "";
 
 export const useRialInput = () => {
   // Format number with thousand separators
-  const formatRial = useCallback((value: number | string) => {
+  const formatRial = useCallback((value: number | string | undefined | null) => {
     const raw =
       typeof value === "number"
         ? value.toString()
@@ -37,7 +38,7 @@ export const useRialInput = () => {
     return raw ? Number(raw).toLocaleString("en-US") : "";
   }, []);
 
-  // Handle input changes: convert Persian digits, remove non-digits, store number
+  // Handle input changes
   const handleRialInputChange = useCallback(
     (
       e: React.ChangeEvent<HTMLInputElement>,

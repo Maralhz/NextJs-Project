@@ -48,7 +48,7 @@ const PaymentMethod = () => {
     token: accessToken,
   });
 
-  const { fee, phoneNumber, totalPrice, productTitle, isCustomer, paymentAmount } =
+  const { fee, phoneNumber, totalPrice, productTitle, isCustomer, paymentAmount, paymentPublicId } =
     dealInformation?.data ?? {};
 
   useEffect(() => {
@@ -138,7 +138,7 @@ const PaymentMethod = () => {
                 />
               )}
             />
-            <CustomModal
+            {/* <CustomModal
               setShowError={setShowError}
               onOpenChange={onOpenChange}
               isOpen={isOpen}
@@ -146,14 +146,14 @@ const PaymentMethod = () => {
               // userError={userError}
               title="تایید هویت"
               topMessage="برای تأیید شماره تلفن، لازم است کد ملی خود را وارد کنید."
-            />
+            /> */}
             <section className="sticky-footer">
               <ActionButton
                 buttons={[
                   {
                     text: "ویرایش",
                     isBackButton: true,
-                    onClick: () => router.push("/price-confirm/"),
+                    onClick: () => router.push(`/price-confirm-edit/${paymentPublicId}`),
                   },
                   {
                     text: "تایید",

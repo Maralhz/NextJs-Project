@@ -1,15 +1,14 @@
 "use client";
 
 import ActionButton from "@/components/ActionButton/ActionButton";
-import CustomModal from "@/components/CustomModal/CustomModal";
-import InfoItemList from "@/components/InfoItemsList/InfoItemsList";
+import ConfirmModal from "@/components/ConfimModal/ConfirmModal";
 import { Card, useDisclosure } from "@heroui/react";
-import { List } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 
 export default function TransactionConfirm() {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
+  const [showError, setShowError] = useState(false);
   return (
     <main className="transacton-confirm main-container justify-around">
       <div className="flex flex-col flex-1">
@@ -54,15 +53,7 @@ export default function TransactionConfirm() {
         </section>
       </div>
       <section className="sticky-footer">
-        {/* <CustomModal
-          // setShowError={setShowError}
-          onOpenChange={onOpenChange}
-          isOpen={isOpen}
-          fetch={fetch}
-          // userError={userError}
-          title="تایید هویت"
-          topMessage="برای تأیید شماره تلفن، لازم است کد ملی خود را وارد کنید."
-        /> */}
+        <ConfirmModal isOpen={isOpen} onOpenChange={onOpenChange} isCustomer />
         <ActionButton
           buttons={[
             {
@@ -72,7 +63,7 @@ export default function TransactionConfirm() {
             },
             {
               text: "تایید معامله",
-              //   onClick: () => router.push("/price-confirm/"),
+              onClick: () => onOpen(),
             },
           ]}
         />
