@@ -1,6 +1,6 @@
 "use client";
 
-import { IProdoctInformation, ITokenData } from "@/.next/types/api";
+import { IOauthUserData, IProdoctInformation, ITokenData } from "@/.next/types/api";
 import { IConfirmFormValues } from "@/.next/types/form";
 import ActionButton from "@/components/ActionButton/ActionButton";
 import CheckboxAgreement from "@/components/CheckboxAgreement/CheckboxAgreement";
@@ -20,16 +20,24 @@ import { buildInfoItems } from "./meta/utils";
 
 const PaymentMethod = () => {
   const router = useRouter();
-  const orderUser = useUserStore(
-    (state) => state.userData
-  ) as ITokenData | null;
+
+  const orderUser = useUserStore((state) => state.userData) as ITokenData | null;
+  const createUser = useUserStore((state) => state.createUserData) as IOauthUserData | null;
+
+  const divarAcessToken = createUser?.data?.access_token;
+
   const accessToken = orderUser?.data?.access_token;
+
   const { orderId } = useParams();
+
   const hasFetched = useRef(false);
+
+  const { isOpen, onOpen, onOpenChange } = useDisclosure();
 
   const {
     handleSubmit,
     control,
+    watch,
     formState: { errors },
   } = useForm<IConfirmFormValues>({
     defaultValues: {
@@ -48,8 +56,7 @@ const PaymentMethod = () => {
     token: accessToken,
   });
 
-  const { fee, phoneNumber, totalPrice, productTitle, isCustomer, paymentAmount, paymentPublicId } =
-    dealInformation?.data ?? {};
+  const { fee, phoneNumber, totalPrice, productTitle, isCustomer, paymentAmount, paymentPublicId, id, isOwner } = dealInformation?.data ?? {};
 
   useEffect(() => {
     if (!hasFetched.current && orderId && accessToken) {
@@ -65,14 +72,39 @@ const PaymentMethod = () => {
     fee,
   });
 
-  const { isOpen, onOpen, onOpenChange } = useDisclosure();
+  const { fetch: fetchChat, error: errorChat } = useDataGetter({
+    url: API_ENDPOINTS_PAYMENT.paymentNotify,
+    token: accessToken,
+    data: {
+      token: divarAcessToken,
+      paymentId: id,
+      paymentPublicId,
+    },
+  });
 
-  const onSubmit = (values: IConfirmFormValues) => {
-    // console.log("Selected payment method:", values.paymentMethod);
-    onOpen();
-    // router.push("/transaction-confirmation");
-  };
   const [showError, setShowError] = useState(false);
+
+  const selectedPaymentMethod = watch("paymentMethod");
+
+  const submitButtonText = isOwner && selectedPaymentMethod === "confirm" ? "تایید و ارسال پیام" : "تایید";
+
+  // const [showError, setShowError] = useState(false);
+
+  const filteredOptions = radioOptions.map((option) => ({
+    ...option,
+    disabled: !isCustomer || (option.value === "confirm" && !isOwner),
+  }));
+
+  const onSubmit = async (values: IConfirmFormValues) => {
+    if ((isOwner && values.paymentMethod === "confirm") || !isCustomer) {
+      const { error } = await fetchChat();
+      if (error) {
+        setShowError(true);
+        return;
+      }
+    }
+    onOpen();
+  };
 
   return (
     <>
@@ -80,62 +112,41 @@ const PaymentMethod = () => {
         <LoadingPage />
       ) : (
         <main className="payment-method main-container">
-          <form
-            className="flex flex-col flex-1"
-            onSubmit={handleSubmit(onSubmit)}
-          >
-            {getOrderError && (
-              <Notification title={getOrderError} color="danger" fixed />
-            )}
+          <form className="flex flex-col flex-1" onSubmit={handleSubmit(onSubmit)}>
+            {getOrderError && <Notification title={getOrderError} color="danger" fixed />}
             <section className="deal-information flex-1 px-6">
               <InfoItemList items={infoItems} />
               <section className="price flex mt-10 flex-col">
                 <h2 className="font-bold text-lg">مبلغ قابل پرداخت:</h2>
                 <p className="font-extrabold text-4xl mt-4">{totalPrice}</p>
               </section>
-              {isCustomer && (
-                <Controller
-                  name="paymentMethod"
-                  control={control}
-                  rules={{ required: "لطفا یک گزینه را انتخاب کنید" }}
-                  render={({ field }) => (
-                    <>
-                      {/* Validation error outside RadioGroup */}
-                      {(errors.agree || errors.paymentMethod) && (
-                        <Notification
-                          title={
-                            errors.paymentMethod
-                              ? errors.paymentMethod.message
-                              : errors.agree
-                              ? errors.agree.message
-                              : ""
-                          }
-                          color="danger"
-                        />
-                      )}
-                      {/* RadioGroup */}
-                      <CustomRadioGroup
-                        value={field.value}
-                        onChange={field.onChange}
-                        options={radioOptions}
-                        error={errors.paymentMethod?.message}
-                      />
-                    </>
-                  )}
-                />
-              )}
+              <Controller
+                name="paymentMethod"
+                control={control}
+                rules={{
+                  validate: (value) => {
+                    // Skip validation if all options are disabled
+                    const allDisabled = !isCustomer; 
+                    if (allDisabled) return true;
+                    return value ? true : "لطفا یک گزینه را انتخاب کنید";
+                  },
+                }}
+                render={({ field }) => (
+                  <>
+                    {/* Validation error outside RadioGroup */}
+                    {(errors.agree || errors.paymentMethod) && <Notification title={errors.paymentMethod ? errors.paymentMethod.message : errors.agree ? errors.agree.message : ""} color="danger" />}
+                    {/* RadioGroup */}
+                    <CustomRadioGroup value={field.value} onChange={field.onChange} options={filteredOptions} error={errors.paymentMethod?.message} />
+                  </>
+                )}
+              />
             </section>
             <Controller
               name="agree"
               control={control}
               rules={{ required: "لطفا  شرایط استفاده را بپذیرید!!" }}
               render={({ field }) => (
-                <CheckboxAgreement
-                  checked={field.value ?? false}
-                  onChange={field.onChange}
-                  label="شرایط استفاده از خدمات و حریم خصوصی پیش‌پال را می‌پذیرم."
-                  error={errors.agree?.message}
-                />
+                <CheckboxAgreement checked={field.value ?? false} onChange={field.onChange} label="شرایط استفاده از خدمات و حریم خصوصی پیش‌پال را می‌پذیرم." error={errors.agree?.message} />
               )}
             />
             {/* <CustomModal
@@ -156,7 +167,7 @@ const PaymentMethod = () => {
                     onClick: () => router.push(`/price-confirm-edit/${paymentPublicId}`),
                   },
                   {
-                    text: "تایید",
+                    text: submitButtonText,
                     type: "submit",
                   },
                 ]}

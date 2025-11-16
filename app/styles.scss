@@ -27,6 +27,12 @@
   --hr: #9a9aa0;
   --blue-title: #005aff;
   --cyan: #0fb1a6;
+  --small-card-bg: #f6c9cf;
+  --small-card-border: #f0a7af;
+  --wallet-bg: #9ce7da;
+  --wallet-border: #58d5c2;
+  --brown: #713a3f;
+  --card-info: #6e6e74;
 }
 
 /* 
@@ -61,6 +67,12 @@
   --color-cyan: var(--cyan);
   --color-blue-title: var(--blue-title);
   --color-very-light-gray: var(--very-light-gray);
+  --color-small-card-bg: var(--small-card-bg);
+  --color-small-card-border: var(--small-card-border);
+  --color-wallet-bg: var(--wallet-bg);
+  --color-wallet-border: var(--wallet-border);
+  --color-brown: var(--brown);
+  --color-card-info: var(--card-info);
 }
 
 /* 
@@ -155,5 +167,13 @@ body {
   }
   .success-card {
     border: 1px solid var(--hr);
+  }
+  .submit-info {
+    background-color: var(--small-card-bg);
+    border: 1px solid var(--small-card-border);
+  }
+  .wallet {
+    background-color: var(--wallet-bg);
+    border: 1px solid var(--wallet-border);
   }
 }

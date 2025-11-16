@@ -10,46 +10,28 @@ export default function CreateOrder() {
   const searchParams = useSearchParams();
 
   const chat = searchParams.get("chat");
-
+  
   const handleStart = () => {
     sessionStorage.setItem("oauth_started", "true");
-
-    const externalUrl = new URL(
-      "https://oauth.divar.ir/oauth2/auth?response_type=code"
-    );
+    const externalUrl = new URL("https://oauth.divar.ir/oauth2/auth?response_type=code");
     externalUrl.searchParams.set("client_id", "swamp-root-bell");
-    externalUrl.searchParams.set(
-      "redirect_uri",
-      "https://yourself-numeric-pas-lamps.trycloudflare.com/order"
-    );
-    externalUrl.searchParams.set(
-      "scope",
-      `USER_PHONE USER_ID CONVERSATION_SEND_MESSAGE.${chat}`
-    );
+    externalUrl.searchParams.set("redirect_uri", "https://race-training-headquarters-brush.trycloudflare.com/order");
+    externalUrl.searchParams.set("scope", `USER_PHONE USER_ID CONVERSATION_SEND_MESSAGE.${chat}`);
     externalUrl.searchParams.set("state", `${id}`);
     window.location.href = externalUrl.toString();
   };
-  
+
   return (
     <main className="create-order main-container justify-around">
       <div className="px-4">
-        <Image
-          src="/logo/logo_B.png"
-          alt="logo"
-          width={254}
-          height={254}
-          className="mx-auto"
-        />
+        <Image src="/logo/logo_B.png" alt="logo" width={254} height={254} className="mx-auto" />
         <div className="flex flex-col justify-around gap-10">
           <h3 className="title-header mb-8">
-            برای حفظ امنیت معاملات، از قابلیت «پرداخت امن پیش‌پال» استفاده کنید.
-            وجه پرداختی تا زمان تحویل کالا و تأیید سلامت آن، به‌صورت امانت نزد
-            پیش‌پال نگهداری می‌شود. پس از تأیید خریدار، مبلغ به حساب فروشنده
-            واریز خواهد شد.
+            برای حفظ امنیت معاملات، از قابلیت «پرداخت امن پیش‌پال» استفاده کنید. وجه پرداختی تا زمان تحویل کالا و تأیید سلامت آن، به‌صورت امانت نزد پیش‌پال نگهداری می‌شود. پس از تأیید خریدار، مبلغ به
+            حساب فروشنده واریز خواهد شد.
           </h3>
           <p className="text-muted font-bold">
-            <a className="text-primary">پیش‌پال،</a> پلی بین اعتماد و خرید
-            مطمئن.💎
+            <a className="text-primary">پیش‌پال،</a> پلی بین اعتماد و خرید مطمئن.💎
           </p>
         </div>
       </div>

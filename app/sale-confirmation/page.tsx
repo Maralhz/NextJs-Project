@@ -12,7 +12,7 @@ export default function SaleConfirmation() {
   return (
     <main className="transacton-confirm main-container justify-around">
       <div className="flex flex-col flex-1">
-        <section className="header mt-10 px-4">
+        <section className="header mt-10 px-8">
           <h1 className="font-extrabold text-2xl">تایید فروش</h1>
           <Card className="success-card my-4 p-4">
             <Image
@@ -47,13 +47,13 @@ export default function SaleConfirmation() {
             </div>
           </Card>
         </section>
-        <section className="mt-10 pt-10">
+        <section className="info mt-10 pt-10">
           <p className="text-lg font-bold">سه تخته فرش ۱۲ متری ۵۰۰ شانه</p>
           <hr className="w-1/2 mx-auto mt-4" />
         </section>
+      <ConfirmModal isOpen={isOpen} onOpenChange={onOpenChange} />
       </div>
       <section className="sticky-footer">
-        <ConfirmModal isOpen={isOpen} onOpenChange={onOpenChange} />
         <ActionButton
           buttons={[
             {

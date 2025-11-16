@@ -22,5 +22,6 @@ export const INFO_ITEM_LABELS = {
 }
 
 export const API_ENDPOINTS_PAYMENT = {
-    getPayment: (paymentId: any) => `orders/v1/divar/get-payment-data/${paymentId}`
+    getPayment: (paymentId: any) => `payment/v1/divar/get-payment-data/${paymentId}`,
+    paymentNotify: "payment/v1/divar/send-payment-notification-chat"
 };

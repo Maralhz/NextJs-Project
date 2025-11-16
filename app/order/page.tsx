@@ -33,7 +33,6 @@ export default function Order() {
     data: createUserData,
   } = useDataGetter<UserResponse>({
     url: `users/v1/${provider}/callback-oauth`,
-    method: "POST",
   }); // rest ouath ke azash user information
 
   const phoneNumber = createUserData?.data?.user?.phone;
@@ -45,7 +44,6 @@ export default function Order() {
     data: userData,
   } = useDataGetter({
     url: `orders/v1/${provider}/divar-order-update-user`,
-    method: "POST",
     data: {
       userId: userId,
       phoneNumber: phoneNumber,
