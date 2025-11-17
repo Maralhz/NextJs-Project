@@ -9,9 +9,9 @@ import Link from "next/link";
 export default function TransactionStarted() {
   return (
     <main className="transacton-started main-container justify-around">
-      <div className="flex flex-col flex-1">
+      <div className="flex flex-col flex-1 gap-10">
         <section className="header mt-10 px-8">
-          <h1 className="font-extrabold text-2xl mb-10">تایید فروش</h1>
+          <h1 className="font-extrabold text-2xl mb-10">شروع معامله</h1>
           <Card className="success-card my-4 p-4">
             <CardHeader className="flex flex-col">
               <Image
@@ -29,7 +29,7 @@ export default function TransactionStarted() {
             </p>
           </Card>
         </section>
-        <section className="submit-commodity-info mt-10 px-6">
+        <section className="submit-commodity-info my-10 px-6">
           <Card className="submit-info min-h-[90px]">
             <CardBody className="flex flex-row items-center gap-2">
               <Image
@@ -53,29 +53,6 @@ export default function TransactionStarted() {
                   ثبت اطلاعات مرسوله
                 </Button>
               </Link>
-            </CardBody>
-          </Card>
-        </section>
-        <section className="wallet-card my-10 px-6">
-          <Card className="wallet min-h-[90px]">
-            <CardBody className="flex flex-row items-center gap-2">
-              <Image
-                src="/logo/wallet.png"
-                alt="truck"
-                width={24}
-                height={24}
-                className="shrink-0"
-              />
-
-              <div className="flex flex-col flex-1 text-right gap-1">
-                <p className="text-secondary-foreground font-semibold text-sm">
-                  09991955168
-                </p>
-                <p className="text-card-info text-sm">کیف پول شخصی </p>
-              </div>
-              <span className="font-semibold text-secondary-foreground px-4">
-                18,000,000 تومان{" "}
-              </span>
             </CardBody>
           </Card>
         </section>

@@ -38,34 +38,13 @@ export default function Order() {
   const phoneNumber = createUserData?.data?.user?.phone;
   const userId = createUserData?.data?.user?.userId;
 
-  const {
-    fetch: userFetch,
-    error: userError,
-    data: userData,
-  } = useDataGetter({
-    url: `orders/v1/${provider}/divar-order-update-user`,
-    data: {
-      userId: userId,
-      phoneNumber: phoneNumber,
-      orderId: state,
-    },
-  }); //data = accesstoken ke baraye har taiid baraye divar estefade mishe
-
   const setCreateUserData = useUserStore((state) => state.setCreateUserData);
-  const setUserData = useUserStore((state) => state.setUserData);
 
   useEffect(() => {
     if (createUserData) {
       setCreateUserData(createUserData); // store OAuth data
     }
   }, [createUserData, setCreateUserData]);
-
-  // After userFetch API completes
-  useEffect(() => {
-    if (userData) {
-      setUserData(userData); // store order update data
-    }
-  }, [userData, setUserData]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -109,23 +88,14 @@ export default function Order() {
   return (
     <main className="order main-container justify-around">
       <div className="px-4">
-        <Image
-          src="/logo/logo_B.png"
-          alt="logo"
-          width={254}
-          height={254}
-          className="mx-auto"
-        />
+        <Image src="/logo/logo_B.png" alt="logo" width={254} height={254} className="mx-auto" />
         <div className="flex flex-col justify-around gap-10">
           <h3 className="title-header mb-8">
-            برای حفظ امنیت معاملات، از قابلیت «پرداخت امن پیش‌پال» استفاده کنید.
-            وجه پرداختی تا زمان تحویل کالا و تأیید سلامت آن، به‌صورت امانت نزد
-            پیش‌پال نگهداری می‌شود. پس از تأیید خریدار، مبلغ به حساب فروشنده
-            واریز خواهد شد.
+            برای حفظ امنیت معاملات، از قابلیت «پرداخت امن پیش‌پال» استفاده کنید. وجه پرداختی تا زمان تحویل کالا و تأیید سلامت آن، به‌صورت
+            امانت نزد پیش‌پال نگهداری می‌شود. پس از تأیید خریدار، مبلغ به حساب فروشنده واریز خواهد شد.
           </h3>
           <p className="text-muted font-bold">
-            <a className="text-primary">پیش‌پال،</a> پلی بین اعتماد و خرید
-            مطمئن.💎
+            <a className="text-primary">پیش‌پال،</a> پلی بین اعتماد و خرید مطمئن.💎
           </p>
         </div>
       </div>
@@ -134,19 +104,14 @@ export default function Order() {
         onOpenChange={onOpenChange}
         isOpen={isOpen}
         phoneNumber={phoneNumber}
-        fetch={userFetch}
-        userError={userError}
-        title="تایید شماره تلفن"
-        topMessage="شما با این شماره وارد شدید!!"
+        userId={userId}
+        orderId={state}
       />
       {createUserError && showError && (
         <>
           <Notification title={createUserError} color="danger" fixed />
           <div>
-            <Link
-              href="/create-order/2432629455035"
-              className="block w-full p-6"
-            >
+            <Link href="/create-order/2432629455035" className="block w-full p-6">
               <ActionButton
                 buttons={[
                   {

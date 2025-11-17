@@ -12,7 +12,7 @@ export default function TransactionConfirm() {
   return (
     <main className="transacton-confirm main-container justify-around">
       <div className="flex flex-col flex-1">
-        <section className="header mt-10 px-4">
+        <section className="header mt-10 px-8">
           <h1 className="font-extrabold text-2xl">تایید معامله</h1>
           <Card className="success-card my-4 p-4">
             <Image

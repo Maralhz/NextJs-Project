@@ -28,7 +28,7 @@ const ConfirmModal = ({
     <Modal
       isOpen={isOpen}
       onOpenChange={onOpenChange}
-      isDismissable={false}
+      isDismissable={true}
       hideCloseButton={false}
     >
       <ModalContent>
@@ -39,7 +39,7 @@ const ConfirmModal = ({
               <hr></hr>
             </ModalHeader>
             <ModalBody>
-              <div className="flex flex-col gap-4 justify-between mt-4">
+              <div className="flex flex-col gap-4 justify-between mt-4 font-bold">
                 <Image
                   src="/logo/Products.png"
                   alt="logo"
@@ -48,7 +48,7 @@ const ConfirmModal = ({
                   className="mx-auto"
                 />
                 {isCustomer ? (
-                  <span className="font-bold">
+                  <span>
                     با توجه به قیمت پیشنهاد شده معامله رو تایید میکنید؟
                   </span>
                 ) : (

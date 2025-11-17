@@ -17,7 +17,20 @@ export const useUserStore = create<UserState>()(
       setCreateUserData: (data) => set({ createUserData: data }),
 
       userData: null,
-      setUserData: (data) => set({ userData: data }),
+      setUserData: (userData) => {
+        if (!userData) return;
+
+        const { data } = userData;
+        const { access_token, ...restData } = data || {};
+
+        // Save everything except the access_token to Zustand/sessionStorage
+        set({
+          userData: {
+            ...userData,
+            data: restData,
+          },
+        });
+      },
     }),
     {
       name: "user-session-storage", // key name

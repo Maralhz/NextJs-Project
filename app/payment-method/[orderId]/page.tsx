@@ -56,8 +56,10 @@ const PaymentMethod = () => {
     token: accessToken,
   });
 
-  const { fee, phoneNumber, totalPrice, productTitle, isCustomer, paymentAmount, paymentPublicId, id, isOwner } = dealInformation?.data ?? {};
+  const { fee, phoneNumber, totalPrice, productTitle, isCustomer, paymentAmount, paymentPublicId, id, isOwner, status } =
+    dealInformation?.data ?? {};
 
+  console.log("status", status);
   useEffect(() => {
     if (!hasFetched.current && orderId && accessToken) {
       hasFetched.current = true;
@@ -87,8 +89,6 @@ const PaymentMethod = () => {
   const selectedPaymentMethod = watch("paymentMethod");
 
   const submitButtonText = isOwner && selectedPaymentMethod === "confirm" ? "تایید و ارسال پیام" : "تایید";
-
-  // const [showError, setShowError] = useState(false);
 
   const filteredOptions = radioOptions.map((option) => ({
     ...option,
@@ -126,7 +126,7 @@ const PaymentMethod = () => {
                 rules={{
                   validate: (value) => {
                     // Skip validation if all options are disabled
-                    const allDisabled = !isCustomer; 
+                    const allDisabled = !isCustomer;
                     if (allDisabled) return true;
                     return value ? true : "لطفا یک گزینه را انتخاب کنید";
                   },
@@ -134,9 +134,19 @@ const PaymentMethod = () => {
                 render={({ field }) => (
                   <>
                     {/* Validation error outside RadioGroup */}
-                    {(errors.agree || errors.paymentMethod) && <Notification title={errors.paymentMethod ? errors.paymentMethod.message : errors.agree ? errors.agree.message : ""} color="danger" />}
+                    {(errors.agree || errors.paymentMethod) && (
+                      <Notification
+                        title={errors.paymentMethod ? errors.paymentMethod.message : errors.agree ? errors.agree.message : ""}
+                        color="danger"
+                      />
+                    )}
                     {/* RadioGroup */}
-                    <CustomRadioGroup value={field.value} onChange={field.onChange} options={filteredOptions} error={errors.paymentMethod?.message} />
+                    <CustomRadioGroup
+                      value={field.value}
+                      onChange={field.onChange}
+                      options={filteredOptions}
+                      error={errors.paymentMethod?.message}
+                    />
                   </>
                 )}
               />
@@ -146,7 +156,12 @@ const PaymentMethod = () => {
               control={control}
               rules={{ required: "لطفا  شرایط استفاده را بپذیرید!!" }}
               render={({ field }) => (
-                <CheckboxAgreement checked={field.value ?? false} onChange={field.onChange} label="شرایط استفاده از خدمات و حریم خصوصی پیش‌پال را می‌پذیرم." error={errors.agree?.message} />
+                <CheckboxAgreement
+                  checked={field.value ?? false}
+                  onChange={field.onChange}
+                  label="شرایط استفاده از خدمات و حریم خصوصی پیش‌پال را می‌پذیرم."
+                  error={errors.agree?.message}
+                />
               )}
             />
             {/* <CustomModal
