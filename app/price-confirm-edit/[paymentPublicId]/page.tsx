@@ -17,14 +17,20 @@ import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { API_ENDPOINTS } from "../../price-confirm/meta/constants";
 import { PRICE_CONFIRM_EDIT_APIS } from "./meta/constants";
+import { getAccessTokenAction } from "@/app/actions/access-token/getAccessToken";
 
 const PriceConfirmPage = () => {
-  const orderUser = useUserStore(
-    (state) => state.userData
-  ) as ITokenData | null;
+  const [accessToken, setAccessToken] = useState<string | undefined>(undefined);
 
-  const accessToken = orderUser?.data?.access_token; //in local sorage save wihtout omitting
+  useEffect(() => {
+    async function loadToken() {
+      const token = await getAccessTokenAction();
+      setAccessToken(token ?? undefined);
+    }
+    loadToken();
+  }, []);
 
+  const orderUser = useUserStore((state) => state.divarUserData) as ITokenData | null;
   const productId = orderUser?.data?.productId;
 
   const { paymentPublicId } = useParams();
@@ -59,8 +65,7 @@ const PriceConfirmPage = () => {
     fetchData();
   }, [paymentPublicId, productId]);
 
-  const { title: productTitle, price: productPrice } =
-    getData?.data?.product ?? {};
+  const { title: productTitle, price: productPrice } = getData?.data?.product ?? {};
 
   const paymentPrice = getData?.data?.payment?.paymentAmount;
 
@@ -84,10 +89,7 @@ const PriceConfirmPage = () => {
     },
   });
 
-  const onSubmit = async ({
-    amount: paymentAmount,
-    message: description,
-  }: IFormInput) => {
+  const onSubmit = async ({ amount: paymentAmount, message: description }: IFormInput) => {
     const { error, data } = await update({
       data: { paymentAmount, description, id: paymentId },
     });
@@ -115,11 +117,7 @@ const PriceConfirmPage = () => {
           </h1>
           <div className="flex flex-col text-center justify-between p-4 text-md gap-4 font-bold">
             <p className="text-gray">مبلغ ذکر شده در آگهی:</p>
-            <p className="text-secondary-foreground text-2xl">
-              {productPrice
-                ? `${productPrice.toLocaleString("en-US")} ریال`
-                : "-"}
-            </p>
+            <p className="text-secondary-foreground text-2xl">{productPrice ? `${productPrice.toLocaleString("en-US")} ریال` : "-"}</p>
           </div>
           <div className="px-6 mb-5">
             <ActionButton
@@ -127,15 +125,7 @@ const PriceConfirmPage = () => {
               buttons={[
                 {
                   text: "پرداخت کامل",
-                  icon: (
-                    <Image
-                      src="/logo/receive.png"
-                      alt="transfer"
-                      width={24}
-                      height={24}
-                      className="mx-auto"
-                    />
-                  ),
+                  icon: <Image src="/logo/receive.png" alt="transfer" width={24} height={24} className="mx-auto" />,
                   iconPosition: "right",
                   onClick: () => setValue("amount", productPrice ?? 0),
                 },
@@ -146,9 +136,7 @@ const PriceConfirmPage = () => {
             <Label htmlFor="message">مبلغ توافق شده</Label>
 
             <div className="relative w-full">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2">
-                ریال
-              </span>
+              <span className="absolute left-4 top-1/2 -translate-y-1/2">ریال</span>
               <Controller
                 name="amount"
                 defaultValue={paymentPrice}
@@ -169,13 +157,10 @@ const PriceConfirmPage = () => {
               />
             </div>
             {errors.amount ? (
-              <p className="text-danger text-sm mt-1">
-                {errors.amount.message}
-              </p>
+              <p className="text-danger text-sm mt-1">{errors.amount.message}</p>
             ) : (
               <p className="text-muted-foreground text-sm mt-0">
-                حداقل 10,000 ریال - حداکثر{" "}
-                {productPrice?.toLocaleString("en-US") ?? "-"} ریال
+                حداقل 10,000 ریال - حداکثر {productPrice?.toLocaleString("en-US") ?? "-"} ریال
               </p>
             )}
           </div>
@@ -184,9 +169,7 @@ const PriceConfirmPage = () => {
             <Controller
               name="message"
               control={control}
-              render={({ field }) => (
-                <Textarea {...field} className="bg-card text-gray p-4" />
-              )}
+              render={({ field }) => <Textarea {...field} className="bg-card text-gray p-4" />}
             />
           </div>
         </div>

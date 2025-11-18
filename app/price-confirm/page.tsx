@@ -13,29 +13,31 @@ import { useRialInput } from "@/hooks/useRialInput";
 import { useUserStore } from "@/stores/useStore";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { API_ENDPOINTS } from "./meta/constants";
+import { getAccessTokenAction } from "../actions/access-token/getAccessToken";
 
 const PriceConfirmPage = () => {
-  const orderUser = useUserStore((state) => state.userData) as ITokenData | null;
-
-  const accessToken = orderUser?.data?.access_token; //in local sorage save wihtout omitting
-
+  const orderUser = useUserStore((state) => state.divarUserData) as ITokenData | null;
   const productId = orderUser?.data?.productId;
-
   const paymentPublicId = orderUser?.data?.paymentPublicId;
-
   const orderId = orderUser?.data?.orderId;
+  const accessToken = use(getAccessTokenAction()) ?? undefined;
 
   const [showError, setShowError] = useState(false);
-
   const router = useRouter();
 
   const { fetch: fetchProdcutData, data: productData } = useDataGetter<IProductData>({
     url: API_ENDPOINTS.getProductData,
     token: accessToken,
   });
+
+  useEffect(() => {
+    if (productId && accessToken !== undefined) {
+      fetchProdcutData({ urlParams: productId });
+    }
+  }, [accessToken, productId]);
 
   const { fetch: createFetch, error: createError } = useDataGetter({
     url: API_ENDPOINTS.create,
@@ -46,10 +48,6 @@ const PriceConfirmPage = () => {
     router.push(`/payment-method/${paymentPublicId}`);
     return null;
   }
-
-  useEffect(() => {
-    fetchProdcutData({ urlParams: productId });
-  }, []);
 
   const { title: productTitle, price: productPrice } = productData?.data ?? {};
 

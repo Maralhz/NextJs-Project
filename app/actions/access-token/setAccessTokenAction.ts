@@ -2,7 +2,6 @@
 import { cookies } from 'next/headers'
 
 export async function setAccessTokenAction(access_token: string) {
-  console.log("access_token", access_token)
   if (!access_token) return
   
   const cookieStore = await cookies()

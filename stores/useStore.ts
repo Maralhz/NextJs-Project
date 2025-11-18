@@ -1,40 +1,49 @@
-// useStore.ts
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 
 interface UserState {
-  createUserData: any;
+  createUserData: any | null;        // from OAuth callback
   setCreateUserData: (data: any) => void;
 
-  userData: any;
-  setUserData: (data: any) => void;
+  divarUserData: any | null;  // from divar-order-update-user
+  setDivarUserData: (data: any) => void;
+
+  clearUserData: () => void;
 }
 
 export const useUserStore = create<UserState>()(
   persist(
     (set) => ({
       createUserData: null,
+      divarUserData: null,
+
       setCreateUserData: (data) => set({ createUserData: data }),
 
-      userData: null,
-      setUserData: (userData) => {
-        if (!userData) return;
+      setDivarUserData: (response) => {
+        if (!response?.data) {
+          set({ divarUserData: null });
+          return;
+        }
 
-        const { data } = userData;
-        const { access_token, ...restData } = data || {};
+        const { access_token, ...safeData } = response.data;
 
-        // Save everything except the access_token to Zustand/sessionStorage
         set({
-          userData: {
-            ...userData,
-            data: restData,
+          divarUserData: {
+            ...response,
+            data: safeData, // access_token removed from persisted storage
           },
         });
       },
+
+      clearUserData: () =>
+        set({
+          createUserData: null,
+          divarUserData: null,
+        }),
     }),
     {
-      name: "user-session-storage", // key name
-      storage: createJSONStorage(() => sessionStorage), // <-- use sessionStorage
+      name: "user-session-storage", //keyname
+      storage: createJSONStorage(() => sessionStorage),
     }
   )
 );

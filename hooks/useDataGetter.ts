@@ -41,7 +41,7 @@ export const useDataGetter = <T = any, TParams = any>(
         ...options,
         headers: { ...defaultOptions.headers, ...options?.headers },
       };
-
+console.log("token",merged.token)
       // 👇 handle dynamic or static URL
       const url =
         typeof merged.url === "function"

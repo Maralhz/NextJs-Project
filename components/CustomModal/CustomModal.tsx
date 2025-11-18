@@ -8,13 +8,13 @@ import Image from "next/image";
 import ActionButton from "../ActionButton/ActionButton";
 import Notification from "../Notification/Notification";
 import { getDivarUserData } from "@/app/actions/oauth/divar/getDivarUserData";
+import { useUserStore } from "@/stores/useStore";
 
 interface CustomModalProps {
   isOpen: boolean;
   onOpenChange: () => void;
   setShowError: React.Dispatch<React.SetStateAction<boolean>>;
   phoneNumber?: string;
-  // fetch: () => Promise<{ data: any; error: string | null }>;
   userError?: string | null;
   title?: string;
   topMessage?: string;
@@ -35,6 +35,9 @@ const CustomModal = ({
   orderId,
   userId,
 }: CustomModalProps) => {
+  const router = useRouter();
+
+  const setDivarUserUpdate = useUserStore((state) => state.setDivarUserData);
 
   const handleConfirm = async (onClose: () => void) => {
     if (!userId || !phoneNumber || !orderId) {
@@ -52,7 +55,9 @@ const CustomModal = ({
       setShowError(true);
       return;
     }
-    onClose(); // close modal
+
+    setDivarUserUpdate(result.data);
+    onClose();
 
     if (phoneNumber) {
       router.push("/price-confirm");
@@ -60,7 +65,6 @@ const CustomModal = ({
       router.push("/sale-confirmation");
     }
   };
-  const router = useRouter();
 
   return (
     <Modal isOpen={isOpen} onOpenChange={onOpenChange} isDismissable={false} hideCloseButton={true}>

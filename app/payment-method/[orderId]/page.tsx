@@ -17,16 +17,24 @@ import { Controller, useForm } from "react-hook-form";
 import LoadingPage from "./loading";
 import { API_ENDPOINTS_PAYMENT, radioOptions } from "./meta/constants";
 import { buildInfoItems } from "./meta/utils";
+import { getAccessTokenAction } from "@/app/actions/access-token/getAccessToken";
 
 const PaymentMethod = () => {
   const router = useRouter();
 
-  const orderUser = useUserStore((state) => state.userData) as ITokenData | null;
+  const [accessToken, setAccessToken] = useState<string | undefined>(undefined);
+
   const createUser = useUserStore((state) => state.createUserData) as IOauthUserData | null;
 
   const divarAcessToken = createUser?.data?.access_token;
 
-  const accessToken = orderUser?.data?.access_token;
+  useEffect(() => {
+    async function loadToken() {
+      const token = await getAccessTokenAction();
+      setAccessToken(token ?? undefined);
+    }
+    loadToken();
+  }, []);
 
   const { orderId } = useParams();
 
@@ -59,7 +67,6 @@ const PaymentMethod = () => {
   const { fee, phoneNumber, totalPrice, productTitle, isCustomer, paymentAmount, paymentPublicId, id, isOwner, status } =
     dealInformation?.data ?? {};
 
-  console.log("status", status);
   useEffect(() => {
     if (!hasFetched.current && orderId && accessToken) {
       hasFetched.current = true;
@@ -75,6 +82,7 @@ const PaymentMethod = () => {
   });
 
   const { fetch: fetchChat, error: errorChat } = useDataGetter({
+    //TODO
     url: API_ENDPOINTS_PAYMENT.paymentNotify,
     token: accessToken,
     data: {
