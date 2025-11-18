@@ -1,14 +1,14 @@
 "use client";
 
-import { IOauthUserData, IProdoctInformation, ITokenData } from "@/.next/types/api";
+import { IOauthUserData, IProdoctInformation } from "@/.next/types/api";
 import { IConfirmFormValues } from "@/.next/types/form";
 import ActionButton from "@/components/ActionButton/ActionButton";
 import CheckboxAgreement from "@/components/CheckboxAgreement/CheckboxAgreement";
-import CustomModal from "@/components/CustomModal/CustomModal";
 import CustomRadioGroup from "@/components/CustomRadioGroup/CustomRadioGroup";
 import InfoItemList from "@/components/InfoItemsList/InfoItemsList";
 import Notification from "@/components/Notification/Notification";
 import { useDataGetter } from "@/hooks/useDataGetter";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { useUserStore } from "@/stores/useStore";
 import { useDisclosure } from "@heroui/modal";
 import { useParams, useRouter } from "next/navigation";
@@ -17,24 +17,20 @@ import { Controller, useForm } from "react-hook-form";
 import LoadingPage from "./loading";
 import { API_ENDPOINTS_PAYMENT, radioOptions } from "./meta/constants";
 import { buildInfoItems } from "./meta/utils";
-import { getAccessTokenAction } from "@/app/actions/access-token/getAccessToken";
+import CustomModal from "@/components/CustomModal/CustomModal";
 
 const PaymentMethod = () => {
   const router = useRouter();
-
-  const [accessToken, setAccessToken] = useState<string | undefined>(undefined);
 
   const createUser = useUserStore((state) => state.createUserData) as IOauthUserData | null;
 
   const divarAcessToken = createUser?.data?.access_token;
 
+  const { loading, loadToken, accessToken } = useAuthStore();
+
   useEffect(() => {
-    async function loadToken() {
-      const token = await getAccessTokenAction();
-      setAccessToken(token ?? undefined);
-    }
     loadToken();
-  }, []);
+  }, [loadToken]);
 
   const { orderId } = useParams();
 
@@ -56,23 +52,23 @@ const PaymentMethod = () => {
 
   const {
     fetch,
-    loading,
+    loading: getDealLoading,
     error: getOrderError,
     data: dealInformation,
   } = useDataGetter<IProdoctInformation>({
     url: API_ENDPOINTS_PAYMENT.getPayment,
-    token: accessToken,
+    token: accessToken ?? undefined,
   });
 
   const { fee, phoneNumber, totalPrice, productTitle, isCustomer, paymentAmount, paymentPublicId, id, isOwner, status } =
     dealInformation?.data ?? {};
 
   useEffect(() => {
-    if (!hasFetched.current && orderId && accessToken) {
+    if (!hasFetched.current && orderId && !loading) {
       hasFetched.current = true;
       fetch({ urlParams: orderId });
     }
-  }, [orderId, accessToken]);
+  }, [orderId, loading]);
 
   const infoItems = buildInfoItems({
     productTitle,
@@ -84,7 +80,7 @@ const PaymentMethod = () => {
   const { fetch: fetchChat, error: errorChat } = useDataGetter({
     //TODO
     url: API_ENDPOINTS_PAYMENT.paymentNotify,
-    token: accessToken,
+    token: accessToken ?? undefined,
     data: {
       token: divarAcessToken,
       paymentId: id,
@@ -116,7 +112,7 @@ const PaymentMethod = () => {
 
   return (
     <>
-      {loading ? (
+      {getDealLoading ? (
         <LoadingPage />
       ) : (
         <main className="payment-method main-container">
@@ -172,15 +168,7 @@ const PaymentMethod = () => {
                 />
               )}
             />
-            {/* <CustomModal
-              setShowError={setShowError}
-              onOpenChange={onOpenChange}
-              isOpen={isOpen}
-              fetch={fetch}
-              // userError={userError}
-              title="تایید هویت"
-              topMessage="برای تأیید شماره تلفن، لازم است کد ملی خود را وارد کنید."
-            /> */}
+            <CustomModal setShowError={setShowError} onOpenChange={onOpenChange} isOpen={isOpen} />
             <section className="sticky-footer">
               <ActionButton
                 buttons={[

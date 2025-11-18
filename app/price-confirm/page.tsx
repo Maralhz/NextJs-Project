@@ -10,38 +10,42 @@ import { Textarea } from "@/components/ui/textarea";
 import { useDataGetter } from "@/hooks/useDataGetter";
 import { usePriceValidation } from "@/hooks/usePriceValidation";
 import { useRialInput } from "@/hooks/useRialInput";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { useUserStore } from "@/stores/useStore";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { use, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { API_ENDPOINTS } from "./meta/constants";
-import { getAccessTokenAction } from "../actions/access-token/getAccessToken";
 
 const PriceConfirmPage = () => {
   const orderUser = useUserStore((state) => state.divarUserData) as ITokenData | null;
   const productId = orderUser?.data?.productId;
   const paymentPublicId = orderUser?.data?.paymentPublicId;
   const orderId = orderUser?.data?.orderId;
-  const accessToken = use(getAccessTokenAction()) ?? undefined;
 
   const [showError, setShowError] = useState(false);
   const router = useRouter();
+  const { loading, loadToken, accessToken } = useAuthStore();
+  
+  useEffect(() => {
+    loadToken();
+  }, [loadToken]);
 
   const { fetch: fetchProdcutData, data: productData } = useDataGetter<IProductData>({
     url: API_ENDPOINTS.getProductData,
-    token: accessToken,
+    token: accessToken ?? undefined,
   });
 
   useEffect(() => {
-    if (productId && accessToken !== undefined) {
+    if (!loading) {
       fetchProdcutData({ urlParams: productId });
     }
-  }, [accessToken, productId]);
+  }, [loading]);
 
   const { fetch: createFetch, error: createError } = useDataGetter({
     url: API_ENDPOINTS.create,
-    token: accessToken,
+    token: accessToken ?? undefined,
   });
 
   if (paymentPublicId) {
