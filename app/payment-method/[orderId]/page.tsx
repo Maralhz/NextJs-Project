@@ -4,6 +4,7 @@ import { IOauthUserData, IProdoctInformation } from "@/.next/types/api";
 import { IConfirmFormValues } from "@/.next/types/form";
 import ActionButton from "@/components/ActionButton/ActionButton";
 import CheckboxAgreement from "@/components/CheckboxAgreement/CheckboxAgreement";
+import CheckNationalCodeModal from "@/components/CheckNationalCodeModal/CheckNationalCodeModal";
 import CustomRadioGroup from "@/components/CustomRadioGroup/CustomRadioGroup";
 import InfoItemList from "@/components/InfoItemsList/InfoItemsList";
 import Notification from "@/components/Notification/Notification";
@@ -12,18 +13,16 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import { useUserStore } from "@/stores/useStore";
 import { useDisclosure } from "@heroui/modal";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
 import LoadingPage from "./loading";
 import { API_ENDPOINTS_PAYMENT, radioOptions } from "./meta/constants";
 import { buildInfoItems } from "./meta/utils";
-import CustomModal from "@/components/CustomModal/CustomModal";
 
 const PaymentMethod = () => {
   const router = useRouter();
 
   const createUser = useUserStore((state) => state.createUserData) as IOauthUserData | null;
-
   const divarAcessToken = createUser?.data?.access_token;
 
   const { loading, loadToken, accessToken } = useAuthStore();
@@ -80,7 +79,7 @@ const PaymentMethod = () => {
   const { fetch: fetchChat, error: errorChat } = useDataGetter({
     //TODO
     url: API_ENDPOINTS_PAYMENT.paymentNotify,
-    token: accessToken ?? undefined,
+    token: accessToken ?? undefined, //TODO
     data: {
       token: divarAcessToken,
       paymentId: id,
@@ -88,7 +87,10 @@ const PaymentMethod = () => {
     },
   });
 
-  const [showError, setShowError] = useState(false);
+  const { fetch: fetchCoding, error: codingError } = useDataGetter({
+    url: API_ENDPOINTS_PAYMENT.checkNationalCoding,
+    token: accessToken ?? undefined,
+  });
 
   const selectedPaymentMethod = watch("paymentMethod");
 
@@ -99,17 +101,44 @@ const PaymentMethod = () => {
     disabled: !isCustomer || (option.value === "confirm" && !isOwner),
   }));
 
+  const { fetch: zarinpalFetch, error: zarinpalError } = useDataGetter({
+    url: API_ENDPOINTS_PAYMENT.initilizeZarinpal,
+    token: accessToken ?? undefined,
+  });
+
   const onSubmit = async (values: IConfirmFormValues) => {
-    if ((isOwner && values.paymentMethod === "confirm") || !isCustomer) {
-      const { error } = await fetchChat();
-      if (error) {
-        setShowError(true);
-        return;
+    let result;
+    const shouldCallFetchChat = (isOwner && values.paymentMethod === "confirm") || !isCustomer;
+
+    if (shouldCallFetchChat) {
+      result = await fetchChat();
+    } else {
+      let codingBody: any = {};
+
+      if (isCustomer) {
+        codingBody = {
+          teamAndConditionCustomer: values.agree,
+        };
+      } else {
+        codingBody = {
+          teamAndConditionSalesMan: values.agree,
+        };
       }
+      result = await fetchCoding({ data: codingBody });
+    }
+    if (result.data.data === true) {
+      const zarinpalResult = await zarinpalFetch({
+        data: { paymentId: id },
+      });
+
+      const paymentUrl = zarinpalResult?.data?.data?.paymentUrl;
+      if (paymentUrl) {
+        window.location.href = paymentUrl;
+      }
+      return;
     }
     onOpen();
   };
-
   return (
     <>
       {getDealLoading ? (
@@ -118,11 +147,14 @@ const PaymentMethod = () => {
         <main className="payment-method main-container">
           <form className="flex flex-col flex-1" onSubmit={handleSubmit(onSubmit)}>
             {getOrderError && <Notification title={getOrderError} color="danger" fixed />}
+            {codingError && <Notification title={codingError} color="danger" fixed />}
+            {errorChat && <Notification title={errorChat} color="danger" fixed />}
+            {zarinpalError && <Notification title={zarinpalError} color="danger" fixed />}
             <section className="deal-information flex-1 px-6">
               <InfoItemList items={infoItems} />
               <section className="price flex mt-10 flex-col">
                 <h2 className="font-bold text-lg">مبلغ قابل پرداخت:</h2>
-                <p className="font-extrabold text-4xl mt-4">{totalPrice}</p>
+                <p className="font-extrabold text-4xl mt-4">{totalPrice !== undefined ? `${totalPrice.toLocaleString()} ریال` : ""}</p>
               </section>
               <Controller
                 name="paymentMethod"
@@ -168,13 +200,13 @@ const PaymentMethod = () => {
                 />
               )}
             />
-            <CustomModal setShowError={setShowError} onOpenChange={onOpenChange} isOpen={isOpen} />
+            <CheckNationalCodeModal onOpenChange={onOpenChange} isOpen={isOpen} phoneNumber={phoneNumber} />
             <section className="sticky-footer">
               <ActionButton
                 buttons={[
                   {
                     text: "ویرایش",
-                    isBackButton: true,
+                    colorType: "back",
                     onClick: () => router.push(`/price-confirm-edit/${paymentPublicId}`),
                   },
                   {

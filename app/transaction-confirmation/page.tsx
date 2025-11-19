@@ -15,17 +15,9 @@ export default function TransactionConfirm() {
         <section className="header mt-10 px-8">
           <h1 className="font-extrabold text-2xl">تایید معامله</h1>
           <Card className="success-card my-4 p-4">
-            <Image
-              src="/logo/success.png"
-              alt="success"
-              width={150}
-              height={150}
-              className="mx-auto py-4"
-            />
+            <Image src="/logo/success.png" alt="success" width={150} height={150} className="mx-auto py-4" />
             <span className="congrats text-cyan">تبریک!</span>
-            <p className="py-4 font-semibold">
-              برای کالا شما یک خریدار جدید وجود داره!
-            </p>
+            <p className="py-4 font-semibold">برای کالا شما یک خریدار جدید وجود داره!</p>
             <div className="px-4 py-10 flex gap-4 flex-col">
               <div className="flex flex-row justify-between font-bold text-secondary-foreground">
                 <span>شماره موبایل خریدار:</span>
@@ -38,12 +30,7 @@ export default function TransactionConfirm() {
             </div>
             <div className="flex flex-row justify-center text-secondary-foreground">
               <p className="font-semibold">معامله از طریق دیوار</p>
-              <Image
-                src="/logo/verify.png"
-                alt="verify"
-                width={20}
-                height={20}
-              />
+              <Image src="/logo/verify.png" alt="verify" width={20} height={20} />
             </div>
           </Card>
         </section>
@@ -58,7 +45,7 @@ export default function TransactionConfirm() {
           buttons={[
             {
               text: "لغو معامله",
-              isCancelButton: true,
+              colorType: "cancel",
               //   onClick: () => router.push("/price-confirm/"),
             },
             {

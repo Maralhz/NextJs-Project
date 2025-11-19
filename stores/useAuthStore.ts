@@ -15,7 +15,6 @@ export const useAuthStore = create<AuthState>((set) => ({
     loadToken: async () => {
         try {
             const token = await getAccessTokenAction();
-            console.log("token", token)
             set({ accessToken: token, loading: false });
         } catch (error) {
             set({ accessToken: null, loading: false });

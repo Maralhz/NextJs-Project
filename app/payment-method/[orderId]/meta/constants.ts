@@ -23,5 +23,7 @@ export const INFO_ITEM_LABELS = {
 
 export const API_ENDPOINTS_PAYMENT = {
     getPayment: (paymentId: any) => `payment/v1/divar/get-payment-data/${paymentId}`,
-    paymentNotify: "notify/v1/divar/send-payment-notification-chat"
+    paymentNotify: "notify/v1/divar/send-payment-notification-chat",
+    checkNationalCoding: "users/v1/identity/has-national-code",
+    initilizeZarinpal: "payment/v1/deposit-payment/initialize-invoice-from-zarinpal"
 };

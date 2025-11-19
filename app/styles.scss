@@ -33,6 +33,7 @@
   --wallet-border: #58d5c2;
   --brown: #713a3f;
   --card-info: #6e6e74;
+  --panel-btn: #29b39f;
 }
 
 /* 
@@ -73,6 +74,7 @@
   --color-wallet-border: var(--wallet-border);
   --color-brown: var(--brown);
   --color-card-info: var(--card-info);
+  --color-panel-btn: var(--panel-btn);
 }
 
 /* 
@@ -175,5 +177,14 @@ body {
   .wallet {
     background-color: var(--wallet-bg);
     border: 1px solid var(--wallet-border);
+  }
+  .primary-gradient {
+    background: linear-gradient(90deg, rgba(42, 117, 255, 1) 0%, rgba(0, 60, 201, 1) 74%);
+    color: white;
+    transition: background 0.3s;
+  }
+
+  .primary-gradient:hover {
+    background: linear-gradient(90deg, rgba(42, 117, 255, 1) 0%, rgba(0, 60, 201, 1) 100%);
   }
 }

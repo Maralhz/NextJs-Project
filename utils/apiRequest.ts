@@ -34,7 +34,6 @@ export const ApiRequest = async ({
 
     return response.data;
   } catch (error: any) {
-    console.error("API Request Error:", error);
     throw error;
   }
 };

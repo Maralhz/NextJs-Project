@@ -17,9 +17,8 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { API_ENDPOINTS } from "../../price-confirm/meta/constants";
-import { PRICE_CONFIRM_EDIT_APIS } from "./meta/constants";
-import Loading from "@/app/order/loading";
 import LoadingPage from "./loading";
+import { PRICE_CONFIRM_EDIT_APIS } from "./meta/constants";
 
 const PriceConfirmPage = () => {
   const orderUser = useUserStore((state) => state.divarUserData) as ITokenData | null;
@@ -36,7 +35,7 @@ const PriceConfirmPage = () => {
   useEffect(() => {
     loadToken();
   }, [loadToken]);
-  console.log("locaing", loading);
+
   const {
     fetch: getFetch,
     data: getData,
@@ -114,14 +113,15 @@ const PriceConfirmPage = () => {
           <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col flex-1">
             {showError && <Notification title={updateError || getError} fixed />}
             <div className="flex-1 px-6">
-              <h1 className="flex flex-row p-4 w-full justify-around items-center text-md font-bold text-secondary mt-4 border-y border-muted-foreground">
-                {productTitle}
+              <h1 className="flex flex-col p-4 w-full justify-around items-center text-md font-bold text-secondary my-4">
+                <span className="mb-2 text-card-info">معامله برای:</span>
+                <span className="">{productTitle}</span>
               </h1>
-              <div className="flex flex-col text-center justify-between p-4 text-md gap-4 font-bold">
+              <div className="flex flex-row text-center justify-between p-4 text-lg gap-4 font-bold">
                 <p className="text-gray">مبلغ ذکر شده در آگهی:</p>
-                <p className="text-secondary-foreground text-2xl">{productPrice ? `${productPrice.toLocaleString("en-US")} ریال` : "-"}</p>
+                <p className="text-secondary-foreground">{productPrice ? `${productPrice.toLocaleString("en-US")} ریال` : "-"}</p>
               </div>
-              <div className="px-6 mb-5">
+              <div className="px-4 my-5">
                 <ActionButton
                   smallSize
                   buttons={[

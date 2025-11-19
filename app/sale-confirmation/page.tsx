@@ -45,7 +45,7 @@ export default function SaleConfirmation() {
           buttons={[
             {
               text: "لغو معامله",
-              isCancelButton: true,
+              colorType: "cancel",
               //   onClick: () => router.push("/price-confirm/"),
             },
             {

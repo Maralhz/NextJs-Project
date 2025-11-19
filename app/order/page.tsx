@@ -1,7 +1,7 @@
 "use client";
 
 import ActionButton from "@/components/ActionButton/ActionButton";
-import CustomModal from "@/components/CustomModal/CustomModal";
+import CheckPhoneModal from "@/components/CheckPhoneModal/CheckPhoneModal";
 import Notification from "@/components/Notification/Notification";
 import { useDataGetter } from "@/hooks/useDataGetter";
 import { useUserStore } from "@/stores/useStore";
@@ -99,8 +99,7 @@ export default function Order() {
           </p>
         </div>
       </div>
-      <CustomModal
-        setShowError={setShowError}
+      <CheckPhoneModal
         onOpenChange={onOpenChange}
         isOpen={isOpen}
         phoneNumber={phoneNumber}

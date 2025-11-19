@@ -16,7 +16,6 @@ export async function getDivarUserData({ userId, phoneNumber, orderId }: GetDiva
             method: "POST",
             data: { userId, phoneNumber, orderId },
         })
-        console.log("response",response)
         const access_token = response?.data?.access_token;
 
         if (access_token) {
@@ -24,8 +23,6 @@ export async function getDivarUserData({ userId, phoneNumber, orderId }: GetDiva
         }
         return { data: response };
     } catch (err: any) {
-        console.log("responsecatch",err)
-
         return { error: err.response?.message || "خطای نامشخصی رخ داده است" };
     }
 }
