@@ -9,7 +9,7 @@ interface UseDataGetterOptions<TParams = any> {
   data?: any;
   params?: Record<string, string | number | boolean>;
   headers?: Record<string, string>;
-  token?: string;
+  token?: string | null;
 }
 
 interface FetchResult<T> {

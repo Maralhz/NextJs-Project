@@ -19,6 +19,7 @@ import { Controller, useForm } from "react-hook-form";
 import { API_ENDPOINTS } from "../../price-confirm/meta/constants";
 import LoadingPage from "./loading";
 import { PRICE_CONFIRM_EDIT_APIS } from "./meta/constants";
+import { addToast } from "@heroui/react";
 
 const PriceConfirmPage = () => {
   const orderUser = useUserStore((state) => state.divarUserData) as ITokenData | null;
@@ -42,12 +43,12 @@ const PriceConfirmPage = () => {
     error: getError,
   } = useDataGetter({
     url: PRICE_CONFIRM_EDIT_APIS.get(paymentPublicId),
-    token: accessToken ?? undefined,
+    token: accessToken,
   });
 
   const { fetch: update, error: updateError } = useDataGetter({
     url: API_ENDPOINTS.update,
-    token: accessToken ?? undefined,
+    token: accessToken,
   });
 
   useEffect(() => {
@@ -104,6 +105,15 @@ const PriceConfirmPage = () => {
 
   const { handleRialInputChange, formatRial } = useRialInput();
 
+  useEffect(() => {
+    if (showError) {
+      addToast({
+        title: updateError || getError,
+        color: "danger",
+      });
+    }
+  }, [showError]);
+  
   return (
     <>
       {loading ? (
@@ -111,7 +121,6 @@ const PriceConfirmPage = () => {
       ) : (
         <main className="price-confirm main-container">
           <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col flex-1">
-            {showError && <Notification title={updateError || getError} fixed />}
             <div className="flex-1 px-6">
               <h1 className="flex flex-col p-4 w-full justify-around items-center text-md font-bold text-secondary my-4">
                 <span className="mb-2 text-card-info">معامله برای:</span>

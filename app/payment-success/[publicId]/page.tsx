@@ -3,12 +3,11 @@
 import ActionButton from "@/components/ActionButton/ActionButton";
 import { useDataGetter } from "@/hooks/useDataGetter";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { Card, CardHeader } from "@heroui/react";
+import { addToast, Card, CardHeader } from "@heroui/react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import Loading from "./loading";
-import Notification from "@/components/Notification/Notification";
 
 const paymentSuccess = () => {
   const { loading, loadToken, accessToken } = useAuthStore();
@@ -22,7 +21,7 @@ const paymentSuccess = () => {
 
   const { fetch, error, data } = useDataGetter({
     url: "payment/v1/deposit-payment/validate-deposit-payment",
-    token: accessToken ?? undefined,
+    token: accessToken,
     data: { authority, status },
   });
   useEffect(() => {
@@ -35,13 +34,21 @@ const paymentSuccess = () => {
   const phoneNumber = data?.data?.phoneNumber;
   const refId = data?.data?.refId;
 
+  useEffect(() => {
+    if (error) {
+      addToast({
+        title: error,
+        color: "danger",
+      });
+    }
+  }, [error]);
+
   return (
     <>
       {loading ? (
         <Loading />
       ) : (
         <main className="payment-success main-container">
-          {error && <Notification title={error} color="danger" fixed />}
           <section className="flex flex-1 justify-center items-center px-8">
             {!error && (
               <Card className="success-card my-4 p-4">

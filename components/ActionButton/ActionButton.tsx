@@ -67,13 +67,7 @@ const ActionButton = ({ buttons, smallSize, className }: Props) => {
           .join(" ");
 
         return (
-          <Button
-            key={index}
-            type={btn.type ?? "button"}
-            className={combinedClassName}
-            onClick={btn.onClick}
-            disabled={btn.disabled}
-          >
+          <Button key={index} type={btn.type ?? "button"} className={combinedClassName} onClick={btn.onClick} disabled={btn.disabled}>
             {btn.icon && btn.iconPosition === "left" && <span className="mr-2">{btn.icon}</span>}
             {btn.text}
             {btn.icon && btn.iconPosition === "right" && <span className="ml-2">{btn.icon}</span>}

@@ -1,10 +1,43 @@
 "use client";
 
 import ActionButton from "@/components/ActionButton/ActionButton";
-import { Card, CardHeader } from "@heroui/react";
+import { useDataGetter } from "@/hooks/useDataGetter";
+import { addToast, Card, CardHeader } from "@heroui/react";
 import Image from "next/image";
+import { useParams } from "next/navigation";
+import { TRANSACTION_APPROVED_ENDPOINTS } from "./meta/constants";
+import { useEffect } from "react";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 export default function TransactionApproved() {
+  const { paymentPublicId } = useParams();
+
+  const { loading, loadToken, accessToken } = useAuthStore();
+
+  useEffect(() => {
+    loadToken();
+  }, [loadToken]);
+
+  const { fetch, error: errorMsg } = useDataGetter({
+    url: TRANSACTION_APPROVED_ENDPOINTS.get(paymentPublicId),
+    token: accessToken,
+  });
+
+  useEffect(() => {
+    if (loading) return;
+    const fetchData = async () => {
+      const { error } = await fetch();
+      if (error) {
+        addToast({
+          title: errorMsg,
+          color: "danger",
+        });
+        return;
+      }
+    };
+    fetchData();
+  }, [loading]);
+
   return (
     <main className="transacton-approved main-container justify-around">
       <section className="header mt-10 px-8">

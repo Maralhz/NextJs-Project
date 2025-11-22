@@ -3,7 +3,6 @@
 import { IProductData, ITokenData } from "@/.next/types/api";
 import { IFormInput } from "@/.next/types/form";
 import ActionButton from "@/components/ActionButton/ActionButton";
-import Notification from "@/components/Notification/Notification";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,29 +11,29 @@ import { usePriceValidation } from "@/hooks/usePriceValidation";
 import { useRialInput } from "@/hooks/useRialInput";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useUserStore } from "@/stores/useStore";
+import { addToast } from "@heroui/react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import LoadingPage from "./loading";
 import { API_ENDPOINTS } from "./meta/constants";
 
 const PriceConfirmPage = () => {
   const orderUser = useUserStore((state) => state.divarUserData) as ITokenData | null;
-  const productId = orderUser?.data?.productId;
-  const paymentPublicId = orderUser?.data?.paymentPublicId;
-  const orderId = orderUser?.data?.orderId;
+  const { productId, paymentPublicId, orderId, isNeedApproveSupply, waitingPaid } = orderUser?.data || {};
 
   const [showError, setShowError] = useState(false);
   const router = useRouter();
   const { loading, loadToken, accessToken } = useAuthStore();
-  
+
   useEffect(() => {
     loadToken();
   }, [loadToken]);
 
   const { fetch: fetchProdcutData, data: productData } = useDataGetter<IProductData>({
     url: API_ENDPOINTS.getProductData,
-    token: accessToken ?? undefined,
+    token: accessToken,
   });
 
   useEffect(() => {
@@ -45,11 +44,17 @@ const PriceConfirmPage = () => {
 
   const { fetch: createFetch, error: createError } = useDataGetter({
     url: API_ENDPOINTS.create,
-    token: accessToken ?? undefined,
+    token: accessToken,
   });
 
   if (paymentPublicId) {
-    router.push(`/payment-method/${paymentPublicId}`);
+    const path = waitingPaid
+      ? `transaction-approved/${paymentPublicId}`
+      : isNeedApproveSupply
+      ? `transaction-confirmation/${paymentPublicId}`
+      : `payment-method/${paymentPublicId}`;
+
+    router.push(path);
     return null;
   }
 
@@ -69,7 +74,7 @@ const PriceConfirmPage = () => {
 
   const onSubmit = async ({ amount: paymentAmount, message: description }: IFormInput) => {
     const { error, data } = await createFetch({
-      data: { paymentAmount, description, orderId },
+      data: { paymentAmount, description, orderId, productTitle, productBasePrice: productPrice },
     });
 
     if (error) {
@@ -84,84 +89,98 @@ const PriceConfirmPage = () => {
 
   const { handleRialInputChange, formatRial } = useRialInput();
 
-  return (
-    <main className="price-confirm main-container">
-      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col flex-1">
-        {showError && <Notification title={createError} fixed />}
-        <div className="flex-1 px-6">
-          <h1 className="flex flex-col p-4 w-full justify-around items-center text-md font-bold text-secondary my-4">
-            <span className="mb-2 text-card-info">معامله برای:</span>
-            <span className="">{productTitle}</span>
-          </h1>
-          <div className="flex flex-row text-center justify-between p-4 text-lg gap-4 font-bold">
-            <p className="text-gray">مبلغ ذکر شده در آگهی:</p>
-            <p className="text-secondary-foreground">{productPrice ? `${productPrice.toLocaleString("en-US")} ریال` : "-"}</p>
-          </div>
-          <div className="px-4 my-5">
-            <ActionButton
-              smallSize
-              buttons={[
-                {
-                  text: "پرداخت کامل",
-                  icon: <Image src="/logo/receive.png" alt="transfer" width={24} height={24} className="mx-auto" />,
-                  iconPosition: "right",
-                  onClick: () => setValue("amount", productPrice ?? 0),
-                },
-              ]}
-            />
-          </div>
-          <div className="flex flex-col p-4 w-full justify-between gap-2 text-gray">
-            <Label htmlFor="message">مبلغ توافق شده</Label>
+  useEffect(() => {
+    if (showError) {
+      addToast({
+        title: createError,
+        color: "danger",
+      });
+    }
+  }, [showError]);
 
-            <div className="relative w-full">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2">ریال</span>
-              <Controller
-                name="amount"
-                control={control}
-                rules={{
-                  required: "وارد کردن مبلغ الزامی است",
-                  validate: validateAmount,
-                }}
-                render={({ field }) => (
-                  <Input
-                    {...field}
-                    type="text"
-                    className="bg-card text-gray p-6"
-                    value={field.value ? formatRial(field.value) : ""}
-                    onChange={(e) => handleRialInputChange(e, field.onChange)}
+  return (
+    <>
+      {loading ? (
+        <LoadingPage />
+      ) : (
+        <main className="price-confirm main-container">
+          <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col flex-1">
+            <div className="flex-1 px-6">
+              <h1 className="flex flex-col p-4 w-full justify-around items-center text-md font-bold text-secondary my-4">
+                <span className="mb-2 text-card-info">معامله برای:</span>
+                <span className="">{productTitle}</span>
+              </h1>
+              <div className="flex flex-row text-center justify-between p-4 text-lg gap-4 font-bold">
+                <p className="text-gray">مبلغ ذکر شده در آگهی:</p>
+                <p className="text-secondary-foreground">{productPrice ? `${productPrice.toLocaleString("en-US")} ریال` : "-"}</p>
+              </div>
+              <div className="px-4 my-5">
+                <ActionButton
+                  smallSize
+                  buttons={[
+                    {
+                      text: "پرداخت کامل",
+                      icon: <Image src="/logo/receive.png" alt="transfer" width={24} height={24} className="mx-auto" />,
+                      iconPosition: "right",
+                      onClick: () => setValue("amount", productPrice ?? 0),
+                    },
+                  ]}
+                />
+              </div>
+              <div className="flex flex-col p-4 w-full justify-between gap-2 text-gray">
+                <Label htmlFor="message">مبلغ توافق شده</Label>
+
+                <div className="relative w-full">
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2">ریال</span>
+                  <Controller
+                    name="amount"
+                    control={control}
+                    rules={{
+                      required: "وارد کردن مبلغ الزامی است",
+                      validate: validateAmount,
+                    }}
+                    render={({ field }) => (
+                      <Input
+                        {...field}
+                        type="text"
+                        className="bg-card text-gray p-6"
+                        value={field.value ? formatRial(field.value) : ""}
+                        onChange={(e) => handleRialInputChange(e, field.onChange)}
+                      />
+                    )}
                   />
+                </div>
+                {errors.amount ? (
+                  <p className="text-danger text-sm mt-1">{errors.amount.message}</p>
+                ) : (
+                  <p className="text-muted-foreground text-sm mt-0">
+                    حداقل 10,000 ریال - حداکثر {productPrice?.toLocaleString("en-US") ?? "-"} ریال
+                  </p>
                 )}
+              </div>
+              <div className="flex flex-col p-4 mb-10 w-full justify-between gap-2 text-gray">
+                <Label htmlFor="message">توضیحات</Label>
+                <Controller
+                  name="message"
+                  control={control}
+                  render={({ field }) => <Textarea {...field} className="bg-card text-gray p-4" />}
+                />
+              </div>
+            </div>
+            <div className="sticky-footer">
+              <ActionButton
+                buttons={[
+                  {
+                    text: "تایید و ادامه",
+                    type: "submit",
+                  },
+                ]}
               />
             </div>
-            {errors.amount ? (
-              <p className="text-danger text-sm mt-1">{errors.amount.message}</p>
-            ) : (
-              <p className="text-muted-foreground text-sm mt-0">
-                حداقل 10,000 ریال - حداکثر {productPrice?.toLocaleString("en-US") ?? "-"} ریال
-              </p>
-            )}
-          </div>
-          <div className="flex flex-col p-4 mb-10 w-full justify-between gap-2 text-gray">
-            <Label htmlFor="message">توضیحات</Label>
-            <Controller
-              name="message"
-              control={control}
-              render={({ field }) => <Textarea {...field} className="bg-card text-gray p-4" />}
-            />
-          </div>
-        </div>
-        <div className="sticky-footer">
-          <ActionButton
-            buttons={[
-              {
-                text: "تایید و ادامه",
-                type: "submit",
-              },
-            ]}
-          />
-        </div>
-      </form>
-    </main>
+          </form>
+        </main>
+      )}
+    </>
   );
 };
 

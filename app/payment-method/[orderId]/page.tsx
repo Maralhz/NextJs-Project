@@ -12,6 +12,7 @@ import { useDataGetter } from "@/hooks/useDataGetter";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useUserStore } from "@/stores/useStore";
 import { useDisclosure } from "@heroui/modal";
+import { addToast } from "@heroui/react";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -56,11 +57,23 @@ const PaymentMethod = () => {
     data: dealInformation,
   } = useDataGetter<IProdoctInformation>({
     url: API_ENDPOINTS_PAYMENT.getPayment,
-    token: accessToken ?? undefined,
+    token: accessToken,
   });
 
-  const { fee, phoneNumber, totalPrice, productTitle, isCustomer, paymentAmount, paymentPublicId, id, isOwner, status } =
-    dealInformation?.data ?? {};
+  const {
+    fee,
+    phoneNumber,
+    totalPrice,
+    productTitle,
+    isCustomer,
+    paymentAmount,
+    paymentPublicId,
+    id,
+    isOwner,
+    status,
+    hasEdit,
+    submitDisabled,
+  } = dealInformation?.data ?? {};
 
   useEffect(() => {
     if (!hasFetched.current && orderId && !loading) {
@@ -77,9 +90,18 @@ const PaymentMethod = () => {
   });
 
   const { fetch: fetchChat, error: errorChat } = useDataGetter({
-    //TODO
     url: API_ENDPOINTS_PAYMENT.paymentNotify,
-    token: accessToken ?? undefined, //TODO
+    token: accessToken,
+    data: {
+      token: divarAcessToken,
+      paymentId: id,
+      paymentPublicId,
+    },
+  });
+
+  const { fetch: fetchSalesmanChat, error: salesmanChatError } = useDataGetter({
+    url: API_ENDPOINTS_PAYMENT.sendNotificationChat,
+    token: accessToken,
     data: {
       token: divarAcessToken,
       paymentId: id,
@@ -89,43 +111,59 @@ const PaymentMethod = () => {
 
   const { fetch: fetchCoding, error: codingError } = useDataGetter({
     url: API_ENDPOINTS_PAYMENT.checkNationalCoding,
-    token: accessToken ?? undefined,
+    token: accessToken,
   });
 
   const selectedPaymentMethod = watch("paymentMethod");
 
-  const submitButtonText = isOwner && selectedPaymentMethod === "confirm" ? "تایید و ارسال پیام" : "تایید";
+  const confirmSelected = selectedPaymentMethod === "confirm";
+
+  const submitButtonText = !submitDisabled ? "تایید" : status ? status : isOwner && confirmSelected ? "تایید و ارسال پیام" : "تایید"; //TODO
 
   const filteredOptions = radioOptions.map((option) => ({
     ...option,
-    disabled: !isCustomer || (option.value === "confirm" && !isOwner),
+    disabled: (option.value === "confirm" && !isOwner) || !isCustomer || (isCustomer && submitDisabled),
   }));
 
   const { fetch: zarinpalFetch, error: zarinpalError } = useDataGetter({
     url: API_ENDPOINTS_PAYMENT.initilizeZarinpal,
-    token: accessToken ?? undefined,
+    token: accessToken,
   });
+
+  const allErrors = [getOrderError, codingError, errorChat, zarinpalError, salesmanChatError].filter(Boolean);
+
+  useEffect(() => {
+    allErrors.forEach((err) => {
+      addToast({ title: err, color: "danger" });
+    });
+  }, [getOrderError, codingError, errorChat, zarinpalError, salesmanChatError]);
 
   const onSubmit = async (values: IConfirmFormValues) => {
     let result;
-    const shouldCallFetchChat = (isOwner && values.paymentMethod === "confirm") || !isCustomer;
-
-    if (shouldCallFetchChat) {
+    const customerFetchChat = (isOwner && values.paymentMethod === "confirm") || isCustomer;
+    const salesmanFetchChat = isOwner && !isCustomer;
+    
+    if (customerFetchChat) {
       result = await fetchChat();
-    } else {
-      let codingBody: any = {};
-
-      if (isCustomer) {
-        codingBody = {
-          teamAndConditionCustomer: values.agree,
-        };
-      } else {
-        codingBody = {
-          teamAndConditionSalesMan: values.agree,
-        };
-      }
-      result = await fetchCoding({ data: codingBody });
+      return;
     }
+    if (salesmanFetchChat) {
+      result = await fetchSalesmanChat();
+      return;
+    }
+    let codingBody: any = {};
+
+    if (isCustomer) {
+      codingBody = {
+        teamAndConditionCustomer: values.agree,
+      };
+    } else {
+      codingBody = {
+        teamAndConditionSalesMan: values.agree,
+      };
+    }
+    result = await fetchCoding({ data: codingBody });
+
     if (result.data.data === true) {
       const zarinpalResult = await zarinpalFetch({
         data: { paymentId: id },
@@ -139,6 +177,7 @@ const PaymentMethod = () => {
     }
     onOpen();
   };
+
   return (
     <>
       {getDealLoading ? (
@@ -146,10 +185,6 @@ const PaymentMethod = () => {
       ) : (
         <main className="payment-method main-container">
           <form className="flex flex-col flex-1" onSubmit={handleSubmit(onSubmit)}>
-            {getOrderError && <Notification title={getOrderError} color="danger" fixed />}
-            {codingError && <Notification title={codingError} color="danger" fixed />}
-            {errorChat && <Notification title={errorChat} color="danger" fixed />}
-            {zarinpalError && <Notification title={zarinpalError} color="danger" fixed />}
             <section className="deal-information flex-1 px-6">
               <InfoItemList items={infoItems} />
               <section className="price flex mt-10 flex-col">
@@ -207,11 +242,13 @@ const PaymentMethod = () => {
                   {
                     text: "ویرایش",
                     colorType: "back",
+                    disabled: !(isOwner && hasEdit),
                     onClick: () => router.push(`/price-confirm-edit/${paymentPublicId}`),
                   },
                   {
                     text: submitButtonText,
                     type: "submit",
+                    disabled: submitDisabled,
                   },
                 ]}
               />

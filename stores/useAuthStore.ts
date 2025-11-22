@@ -1,4 +1,3 @@
-// stores/useAuthStore.ts
 import { create } from 'zustand';
 import { getAccessTokenAction } from '@/app/actions/access-token/getAccessToken';
 

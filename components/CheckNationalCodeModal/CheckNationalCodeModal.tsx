@@ -29,7 +29,7 @@ const CheckNationalCodeModal = ({ isOpen, onOpenChange, phoneNumber }: CheckNati
 
   const { fetch: verifyFetch, error: verfiyError } = useDataGetter({
     url: MODAL_APIS.verifyNationalCode,
-    token: accessToken ?? undefined,
+    token: accessToken,
   });
 
   const {

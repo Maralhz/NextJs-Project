@@ -6,18 +6,12 @@ import Notification from "@/components/Notification/Notification";
 import { useDataGetter } from "@/hooks/useDataGetter";
 import { useUserStore } from "@/stores/useStore";
 import { useDisclosure } from "@heroui/modal";
-import { Spinner } from "@heroui/react";
+import { addToast, Spinner } from "@heroui/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-interface UserResponse {
-  data: {
-    user: {
-      phone: string;
-      userId: string;
-    };
-  };
-}
+import Loading from "./loading";
+import { UserResponse } from "@/.next/types/api";
 
 export default function Order() {
   const [showError, setShowError] = useState(false);
@@ -39,6 +33,15 @@ export default function Order() {
   const userId = createUserData?.data?.user?.userId;
 
   const setCreateUserData = useUserStore((state) => state.setCreateUserData);
+
+  useEffect(() => {
+    if (createUserError) {
+      addToast({
+        title: createUserError,
+        color: "danger",
+      });
+    }
+  }, [createUserError]);
 
   useEffect(() => {
     if (createUserData) {
@@ -76,52 +79,44 @@ export default function Order() {
       setIsOAuthLoading(false);
     }
   };
-  if (isOAuthLoading) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-screen">
-        <Spinner color="primary" size="lg" />
-        <p className="mt-4 text-gray-600 text-sm">در حال بررسی اطلاعات...</p>
-      </div>
-    );
-  }
 
   return (
-    <main className="order main-container justify-around">
-      <div className="px-4">
-        <Image src="/logo/logo_B.png" alt="logo" width={254} height={254} className="mx-auto" />
-        <div className="flex flex-col justify-around gap-10">
-          <h3 className="title-header mb-8">
-            برای حفظ امنیت معاملات، از قابلیت «پرداخت امن پیش‌پال» استفاده کنید. وجه پرداختی تا زمان تحویل کالا و تأیید سلامت آن، به‌صورت
-            امانت نزد پیش‌پال نگهداری می‌شود. پس از تأیید خریدار، مبلغ به حساب فروشنده واریز خواهد شد.
-          </h3>
-          <p className="text-muted font-bold">
-            <a className="text-primary">پیش‌پال،</a> پلی بین اعتماد و خرید مطمئن.💎
-          </p>
-        </div>
-      </div>
-      <CheckPhoneModal
-        onOpenChange={onOpenChange}
-        isOpen={isOpen}
-        phoneNumber={phoneNumber}
-        userId={userId}
-        orderId={state}
-      />
-      {createUserError && showError && (
-        <>
-          <Notification title={createUserError} color="danger" fixed />
-          <div>
-            <Link href="/create-order/2432629455035" className="block w-full p-6">
-              <ActionButton
-                buttons={[
-                  {
-                    text: "برگشت به دیوار",
-                  },
-                ]}
-              />
-            </Link>
+    <>
+      {isOAuthLoading ? (
+        <Loading />
+      ) : (
+        <main className="order main-container justify-around">
+          <div className="px-4">
+            <Image src="/logo/logo_B.png" alt="logo" width={254} height={254} className="mx-auto" />
+            <div className="flex flex-col justify-around gap-10">
+              <h3 className="title-header mb-8">
+                برای حفظ امنیت معاملات، از قابلیت «پرداخت امن پیش‌پال» استفاده کنید. وجه پرداختی تا زمان تحویل کالا و تأیید سلامت آن،
+                به‌صورت امانت نزد پیش‌پال نگهداری می‌شود. پس از تأیید خریدار، مبلغ به حساب فروشنده واریز خواهد شد.
+              </h3>
+              <p className="text-muted font-bold">
+                <a className="text-primary">پیش‌پال،</a> پلی بین اعتماد و خرید مطمئن.💎
+              </p>
+            </div>
           </div>
-        </>
+          <CheckPhoneModal onOpenChange={onOpenChange} isOpen={isOpen} phoneNumber={phoneNumber} userId={userId} orderId={state} />
+          {createUserError && showError && (
+            <>
+              <div>
+                <Link href="/create-order/2432629455035" className="block w-full p-6">
+                  <ActionButton
+                    buttons={[
+                      {
+                        text: "برگشت به دیوار",
+                        colorType: "back",
+                      },
+                    ]}
+                  />
+                </Link>
+              </div>
+            </>
+          )}
+        </main>
       )}
-    </main>
+    </>
   );
 }

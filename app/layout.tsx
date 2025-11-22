@@ -1,5 +1,6 @@
 "use client";
 
+import { ToastProvider } from "@heroui/react";
 import "./globals.css";
 import localFont from "next/font/local";
 
@@ -66,10 +67,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={myFont.className}>
+        <div className="fixed z-100 w-full">
+          <ToastProvider placement="top-center" toastOffset={20} />
+        </div>
         <div className="flex justify-center w-full">
-          <div className="w-full max-w-[430px] min-w-[320px] mx-auto bg-background">
-            {children}
-          </div>
+          <div className="w-full max-w-[430px] min-w-[320px] mx-auto bg-background">{children}</div>
         </div>
       </body>
     </html>
