@@ -1,17 +1,16 @@
 "use client";
 
+import { UserResponse } from "@/.next/types/api";
 import ActionButton from "@/components/ActionButton/ActionButton";
 import CheckPhoneModal from "@/components/CheckPhoneModal/CheckPhoneModal";
-import Notification from "@/components/Notification/Notification";
 import { useDataGetter } from "@/hooks/useDataGetter";
 import { useUserStore } from "@/stores/useStore";
 import { useDisclosure } from "@heroui/modal";
-import { addToast, Spinner } from "@heroui/react";
+import { addToast } from "@heroui/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Loading from "./loading";
-import { UserResponse } from "@/.next/types/api";
 
 export default function Order() {
   const [showError, setShowError] = useState(false);
@@ -79,6 +78,10 @@ export default function Order() {
       setIsOAuthLoading(false);
     }
   };
+  const handleBackToMainSite = () => {
+    const externalUrl = new URL("https://open-platform-redirect.divar.ir/completion");
+    window.location.href = externalUrl.toString();
+  };
 
   return (
     <>
@@ -108,6 +111,7 @@ export default function Order() {
                       {
                         text: "برگشت به دیوار",
                         colorType: "back",
+                        onClick: () => handleBackToMainSite(),
                       },
                     ]}
                   />

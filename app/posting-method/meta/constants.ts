@@ -3,5 +3,5 @@ export const postingOptions = [
     { value: "post", label: "پست" },
     { value: "tibox", label: "تیباکس" },
     { value: "chapar", label: "چاپار" },
-    { value: "others", label: "غیره" },
+    { value: "others", label: "سایر" },
 ];

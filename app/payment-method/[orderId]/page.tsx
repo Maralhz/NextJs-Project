@@ -23,7 +23,14 @@ import { buildInfoItems } from "./meta/utils";
 const PaymentMethod = () => {
   const router = useRouter();
 
+  const { orderId } = useParams();
+
+  const hasFetched = useRef(false);
+  // ----------- MODAL ------------------
+  const { isOpen, onOpen, onOpenChange } = useDisclosure();
+  // -----------ACCESS TOKEN ---------
   const createUser = useUserStore((state) => state.createUserData) as IOauthUserData | null;
+
   const divarAcessToken = createUser?.data?.access_token;
 
   const { loading, loadToken, accessToken } = useAuthStore();
@@ -32,16 +39,12 @@ const PaymentMethod = () => {
     loadToken();
   }, [loadToken]);
 
-  const { orderId } = useParams();
-
-  const hasFetched = useRef(false);
-
-  const { isOpen, onOpen, onOpenChange } = useDisclosure();
-
+  // --------------FORM---------------
   const {
     handleSubmit,
     control,
     watch,
+    setValue,
     formState: { errors },
   } = useForm<IConfirmFormValues>({
     defaultValues: {
@@ -50,6 +53,7 @@ const PaymentMethod = () => {
     },
   });
 
+  // ---------- FETCH -------------
   const {
     fetch,
     loading: getDealLoading,
@@ -73,7 +77,15 @@ const PaymentMethod = () => {
     status,
     hasEdit,
     submitDisabled,
+    isPaidPending,
+    termAndCondition,
   } = dealInformation?.data ?? {};
+
+  useEffect(() => {
+    if (termAndCondition !== undefined) {
+      setValue("agree", termAndCondition);
+    }
+  }, [termAndCondition, setValue]);
 
   useEffect(() => {
     if (!hasFetched.current && orderId && !loading) {
@@ -114,6 +126,12 @@ const PaymentMethod = () => {
     token: accessToken,
   });
 
+  const { fetch: zarinpalFetch, error: zarinpalError } = useDataGetter({
+    url: API_ENDPOINTS_PAYMENT.initilizeZarinpal,
+    token: accessToken,
+  });
+
+  // --------------------------------------
   const selectedPaymentMethod = watch("paymentMethod");
 
   const confirmSelected = selectedPaymentMethod === "confirm";
@@ -122,14 +140,9 @@ const PaymentMethod = () => {
 
   const filteredOptions = radioOptions.map((option) => ({
     ...option,
-    disabled: (option.value === "confirm" && !isOwner) || !isCustomer || (isCustomer && submitDisabled),
+    disabled: (option.value === "confirm" && (!isOwner || isPaidPending)) || !isCustomer || (isCustomer && submitDisabled),
   }));
-
-  const { fetch: zarinpalFetch, error: zarinpalError } = useDataGetter({
-    url: API_ENDPOINTS_PAYMENT.initilizeZarinpal,
-    token: accessToken,
-  });
-
+  // ------------ TOAST -------------
   const allErrors = [getOrderError, codingError, errorChat, zarinpalError, salesmanChatError].filter(Boolean);
 
   useEffect(() => {
@@ -137,34 +150,35 @@ const PaymentMethod = () => {
       addToast({ title: err, color: "danger" });
     });
   }, [getOrderError, codingError, errorChat, zarinpalError, salesmanChatError]);
-
+  // ------------ SUBMIT --------------------
   const onSubmit = async (values: IConfirmFormValues) => {
-    let result;
-    const customerFetchChat = (isOwner && values.paymentMethod === "confirm") || isCustomer;
+    const { paymentMethod, agree } = values;
+
+    const customerFetchChat = isOwner && paymentMethod === "confirm" && isCustomer;
     const salesmanFetchChat = isOwner && !isCustomer;
-    
+
     if (customerFetchChat) {
-      result = await fetchChat();
+      await fetchChat();
       return;
     }
     if (salesmanFetchChat) {
-      result = await fetchSalesmanChat();
+      await fetchSalesmanChat();
       return;
     }
     let codingBody: any = {};
 
     if (isCustomer) {
       codingBody = {
-        teamAndConditionCustomer: values.agree,
+        teamAndConditionCustomer: agree,
       };
     } else {
       codingBody = {
-        teamAndConditionSalesMan: values.agree,
+        teamAndConditionSalesMan: agree,
       };
     }
-    result = await fetchCoding({ data: codingBody });
+    const codingResult = await fetchCoding({ data: codingBody });
 
-    if (result.data.data === true) {
+    if (codingResult?.data?.data === true) {
       const zarinpalResult = await zarinpalFetch({
         data: { paymentId: id },
       });

@@ -1,5 +1,5 @@
+import { cookieAction } from '@/app/actions/cookie/cookieAction';
 import { create } from 'zustand';
-import { getAccessTokenAction } from '@/app/actions/access-token/getAccessToken';
 
 interface AuthState {
     accessToken: string | null;
@@ -13,7 +13,7 @@ export const useAuthStore = create<AuthState>((set) => ({
 
     loadToken: async () => {
         try {
-            const token = await getAccessTokenAction();
+            const token = await cookieAction();
             set({ accessToken: token, loading: false });
         } catch (error) {
             set({ accessToken: null, loading: false });

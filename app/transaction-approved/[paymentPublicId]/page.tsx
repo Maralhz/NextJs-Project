@@ -4,7 +4,7 @@ import ActionButton from "@/components/ActionButton/ActionButton";
 import { useDataGetter } from "@/hooks/useDataGetter";
 import { addToast, Card, CardHeader } from "@heroui/react";
 import Image from "next/image";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { TRANSACTION_APPROVED_ENDPOINTS } from "./meta/constants";
 import { useEffect } from "react";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -22,7 +22,7 @@ export default function TransactionApproved() {
     url: TRANSACTION_APPROVED_ENDPOINTS.get(paymentPublicId),
     token: accessToken,
   });
-
+  const router = useRouter();
   useEffect(() => {
     if (loading) return;
     const fetchData = async () => {
@@ -37,6 +37,11 @@ export default function TransactionApproved() {
     };
     fetchData();
   }, [loading]);
+
+  const handleBackToMainSite = () => {
+    const externalUrl = new URL("https://open-platform-redirect.divar.ir/completion");
+    window.location.href = externalUrl.toString();
+  };
 
   return (
     <main className="transacton-approved main-container justify-around">
@@ -57,7 +62,7 @@ export default function TransactionApproved() {
           buttons={[
             {
               text: "برگشت به دیوار",
-              //   onClick: () => router.push("/price-confirm/"),
+              onClick: () => router.push("/userDashboard"),
             },
           ]}
         />

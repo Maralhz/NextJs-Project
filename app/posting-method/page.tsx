@@ -19,15 +19,18 @@ export default function PsotingMethod() {
     formState: { errors },
   } = useForm<IPostingMethodValues>({
     defaultValues: {
-      // postingMethod: "",
+      postingMethod: undefined,
       trackingCode: "",
       message: "",
+      otherMethod: "",
     },
   });
 
   const selectedMethod = watch("postingMethod");
 
   const inPersonSelected = selectedMethod === "person";
+
+  const isOthersSelected = selectedMethod === "others";
 
   useEffect(() => {
     if (inPersonSelected) {
@@ -79,6 +82,23 @@ export default function PsotingMethod() {
               />
               {errors.postingMethod && <p className="text-red-500 text-sm">{errors.postingMethod.message}</p>}
             </div>
+            {/* others input */}
+            {isOthersSelected && (
+              <div className="flex flex-col gap-2">
+                <Label className="text-gray">روش ارسال مورد نظر</Label>
+                <Controller
+                  name="otherMethod"
+                  control={control}
+                  render={({ field }) => (
+                    <Input
+                      {...field}
+                      placeholder="مثلاً پیک موتوری، پست سفارشی و ..."
+                      className="py-6 border-hr bg-card"
+                    />
+                  )}
+                />
+              </div>
+            )}
             {/* sec input */}
             <div className={`flex flex-col gap-2 ${inPersonSelected ? "cursor-not-allowed" : "cursor-text"}`}>
               <Label className="text-gray">کد مرسوله</Label>

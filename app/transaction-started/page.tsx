@@ -7,6 +7,11 @@ import Image from "next/image";
 import Link from "next/link";
 
 export default function TransactionStarted() {
+  const handleBackToMainSite = () => {
+    const externalUrl = new URL("https://open-platform-redirect.divar.ir/completion");
+    window.location.href = externalUrl.toString();
+  };
+
   return (
     <main className="transacton-started main-container justify-around">
       <div className="flex flex-col flex-1 gap-10">
@@ -14,44 +19,23 @@ export default function TransactionStarted() {
           <h1 className="font-extrabold text-2xl mb-10">شروع معامله</h1>
           <Card className="success-card my-4 p-4">
             <CardHeader className="flex flex-col">
-              <Image
-                src="/logo/tick-square.png"
-                alt="success"
-                width={100}
-                height={100}
-                className="mx-auto py-4"
-              />
+              <Image src="/logo/tick-square.png" alt="success" width={100} height={100} className="mx-auto py-4" />
               <span className="congrats text-cyan">معامله تایید شد</span>
             </CardHeader>
-            <p className="py-8 font-semibold">
-              بعد از تحویل کالا به خریدار و تایید از کیف پول میتوانید مبلغ
-              پرداخت شده را برداشت کنید
-            </p>
+            <p className="py-8 font-semibold">بعد از تحویل کالا به خریدار و تایید از کیف پول میتوانید مبلغ پرداخت شده را برداشت کنید</p>
           </Card>
         </section>
         <section className="submit-commodity-info my-10 px-6">
           <Card className="submit-info min-h-[90px]">
             <CardBody className="flex flex-row items-center gap-2">
-              <Image
-                src="/logo/group.png"
-                alt="truck"
-                width={24}
-                height={24}
-                className="shrink-0"
-              />
+              <Image src="/logo/group.png" alt="truck" width={24} height={24} className="shrink-0" />
 
               <div className="flex flex-col flex-1 text-right gap-1">
-                <p className="text-secondary-foreground font-semibold text-sm">
-                  در انتظار ارسال کالا
-                </p>
-                <p className="text-card-info text-sm">
-                  اطلاعات را بارگذاری کنید
-                </p>
+                <p className="text-secondary-foreground font-semibold text-sm">در انتظار ارسال کالا</p>
+                <p className="text-card-info text-sm">اطلاعات را بارگذاری کنید</p>
               </div>
               <Link href="./posting-method">
-                <Button className="bg-cancel hover:bg-brown text-xs px-4 py-2">
-                  ثبت اطلاعات مرسوله
-                </Button>
+                <Button className="bg-cancel hover:bg-brown text-xs px-4 py-2">ثبت اطلاعات مرسوله</Button>
               </Link>
             </CardBody>
           </Card>
@@ -62,7 +46,7 @@ export default function TransactionStarted() {
           buttons={[
             {
               text: "برگشت به دیوار",
-              //   onClick: () => router.push("/price-confirm/"),
+              onClick: () => handleBackToMainSite(),
             },
           ]}
         />

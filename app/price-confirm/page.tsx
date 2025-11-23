@@ -21,7 +21,7 @@ import { API_ENDPOINTS } from "./meta/constants";
 
 const PriceConfirmPage = () => {
   const orderUser = useUserStore((state) => state.divarUserData) as ITokenData | null;
-  const { productId, paymentPublicId, orderId, isNeedApproveSupply, waitingPaid } = orderUser?.data || {};
+  const { productId, paymentPublicId, orderId, isNeedApproveSupply, waitingPaid, waitingDelivered } = orderUser?.data || {};
 
   const [showError, setShowError] = useState(false);
   const router = useRouter();
@@ -52,6 +52,8 @@ const PriceConfirmPage = () => {
       ? `transaction-approved/${paymentPublicId}`
       : isNeedApproveSupply
       ? `transaction-confirmation/${paymentPublicId}`
+      : waitingDelivered
+      ? `transaction-approved/${paymentPublicId}`
       : `payment-method/${paymentPublicId}`;
 
     router.push(path);

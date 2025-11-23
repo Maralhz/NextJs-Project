@@ -8,6 +8,8 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import ActionButton from "../ActionButton/ActionButton";
+import { useUserStore } from "@/stores/useStore";
+import { IOauthUserData } from "@/.next/types/api";
 
 interface ConfirmModalProps {
   isOpen: boolean;
@@ -24,9 +26,13 @@ const ConfirmModal = ({ isOpen, onOpenChange, isCustomer, params }: ConfirmModal
     loadToken();
   }, [loadToken]);
 
+  const createUser = useUserStore((state) => state.createUserData) as IOauthUserData | null;
+
+  const divarAcessToken = createUser?.data?.access_token;
+
   const { fetch, error: errorMessage } = useDataGetter({
     url: TRANSACTION_CONFIRMATION_ENDPOINTS.approveOrder,
-    data: { paymentPublicId: params },
+    data: { paymentPublicId: params, token: divarAcessToken },
     token: accessToken,
   });
 
@@ -40,7 +46,7 @@ const ConfirmModal = ({ isOpen, onOpenChange, isCustomer, params }: ConfirmModal
     }
     if (result.data) {
       onClose();
-      router.push(isCustomer ? `/transaction-approved/${params}` : "/transaction-started");
+      router.push( `/transaction-approved/${params}`);
     }
   };
 

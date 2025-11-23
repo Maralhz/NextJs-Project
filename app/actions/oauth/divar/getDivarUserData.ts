@@ -1,7 +1,7 @@
 "use server"
 
 import { ApiRequest } from "@/utils/apiRequest";
-import { setAccessTokenAction } from "../../access-token/setAccessTokenAction";
+import { cookieAction } from "../../cookie/cookieAction";
 
 interface GetDivarUserDataParams {
     userId: string;
@@ -19,7 +19,7 @@ export async function getDivarUserData({ userId, phoneNumber, orderId }: GetDiva
         const access_token = response?.data?.access_token;
 
         if (access_token) {
-            await setAccessTokenAction(access_token);
+            await cookieAction(access_token);
         }
         return { data: response };
     } catch (err: any) {

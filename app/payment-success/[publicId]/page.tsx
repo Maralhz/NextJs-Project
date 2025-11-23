@@ -8,21 +8,29 @@ import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import Loading from "./loading";
+import { useUserStore } from "@/stores/useStore";
+import { IOauthUserData } from "@/.next/types/api";
 
 const paymentSuccess = () => {
-  const { loading, loadToken, accessToken } = useAuthStore();
   const searchParams = useSearchParams();
   const authority = searchParams.get("Authority");
   const status = searchParams.get("Status");
+
+  // -----------ACCESS TOKEN ---------
+  const { loading, loadToken, accessToken } = useAuthStore();
 
   useEffect(() => {
     loadToken();
   }, [loadToken]);
 
+  const createUser = useUserStore((state) => state.createUserData) as IOauthUserData | null;
+
+  const divarAcessToken = createUser?.data?.access_token;
+  // ----------------- FETCH --------------
   const { fetch, error, data } = useDataGetter({
     url: "payment/v1/deposit-payment/validate-deposit-payment",
     token: accessToken,
-    data: { authority, status },
+    data: { authority, status, token: divarAcessToken },
   });
   useEffect(() => {
     if (!loading) {
@@ -42,6 +50,11 @@ const paymentSuccess = () => {
       });
     }
   }, [error]);
+
+  const handleBackToMainSite = () => {
+    const externalUrl = new URL("https://open-platform-redirect.divar.ir/completion");
+    window.location.href = externalUrl.toString();
+  };
 
   return (
     <>
@@ -91,7 +104,7 @@ const paymentSuccess = () => {
               buttons={[
                 {
                   text: "برگشت به دیوار",
-                  //   onClick: () => router.push("/price-confirm/"),
+                  onClick: () => handleBackToMainSite(),
                 },
               ]}
             />

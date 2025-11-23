@@ -51,7 +51,7 @@ const CheckNationalCodeModal = ({ isOpen, onOpenChange, phoneNumber }: CheckNati
   };
 
   return (
-    <Modal isOpen={isOpen} onOpenChange={onOpenChange} isDismissable={false} hideCloseButton={true}>
+    <Modal isOpen={isOpen} onOpenChange={onOpenChange} isDismissable={true} hideCloseButton={true}>
       <ModalContent>
         {(onClose) => (
           <>
