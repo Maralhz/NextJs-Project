@@ -136,7 +136,7 @@ const PaymentMethod = () => {
 
   const confirmSelected = selectedPaymentMethod === "confirm";
 
-  const submitButtonText = !submitDisabled ? "تایید" : status ? status : isOwner && confirmSelected ? "تایید و ارسال پیام" : "تایید"; //TODO
+  const submitButtonText = status ? status : isOwner && confirmSelected ? "تایید و ارسال پیام" : !submitDisabled ? "تایید" : "تایید"; //TODO
 
   const filteredOptions = radioOptions.map((option) => ({
     ...option,
@@ -151,6 +151,12 @@ const PaymentMethod = () => {
     });
   }, [getOrderError, codingError, errorChat, zarinpalError, salesmanChatError]);
   // ------------ SUBMIT --------------------
+
+  const handleBackToMainSite = () => {
+    const externalUrl = new URL("https://open-platform-redirect.divar.ir/completion");
+    window.location.href = externalUrl.toString();
+  };
+
   const onSubmit = async (values: IConfirmFormValues) => {
     const { paymentMethod, agree } = values;
 
@@ -159,10 +165,12 @@ const PaymentMethod = () => {
 
     if (customerFetchChat) {
       await fetchChat();
+      handleBackToMainSite();
       return;
     }
     if (salesmanFetchChat) {
       await fetchSalesmanChat();
+      handleBackToMainSite();
       return;
     }
     let codingBody: any = {};

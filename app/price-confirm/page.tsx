@@ -21,7 +21,8 @@ import { API_ENDPOINTS } from "./meta/constants";
 
 const PriceConfirmPage = () => {
   const orderUser = useUserStore((state) => state.divarUserData) as ITokenData | null;
-  const { productId, paymentPublicId, orderId, isNeedApproveSupply, waitingPaid, waitingDelivered } = orderUser?.data || {};
+  const { productId, paymentPublicId, orderId, isNeedApproveSupply, waitingPaid, waitingDelivered, waitSupplyForDelivery } =
+    orderUser?.data || {};
 
   const [showError, setShowError] = useState(false);
   const router = useRouter();
@@ -31,7 +32,11 @@ const PriceConfirmPage = () => {
     loadToken();
   }, [loadToken]);
 
-  const { fetch: fetchProdcutData, data: productData } = useDataGetter<IProductData>({
+  const {
+    fetch: fetchProdcutData,
+    data: productData,
+    loading: getLoading,
+  } = useDataGetter<IProductData>({
     url: API_ENDPOINTS.getProductData,
     token: accessToken,
   });
@@ -48,11 +53,13 @@ const PriceConfirmPage = () => {
   });
 
   if (paymentPublicId) {
-    const path = waitingPaid
+    const path = waitSupplyForDelivery
+      ? `posting-method/${paymentPublicId}`
+      : waitingDelivered
       ? `transaction-approved/${paymentPublicId}`
       : isNeedApproveSupply
       ? `transaction-confirmation/${paymentPublicId}`
-      : waitingDelivered
+      : waitingPaid
       ? `transaction-approved/${paymentPublicId}`
       : `payment-method/${paymentPublicId}`;
 
@@ -102,7 +109,7 @@ const PriceConfirmPage = () => {
 
   return (
     <>
-      {loading ? (
+      {loading || getLoading ? (
         <LoadingPage />
       ) : (
         <main className="price-confirm main-container">

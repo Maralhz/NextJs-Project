@@ -5,17 +5,15 @@ import ActionButton from "@/components/ActionButton/ActionButton";
 import ConfirmModal from "@/components/ConfimModal/ConfirmModal";
 import { useDataGetter } from "@/hooks/useDataGetter";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { Card, useDisclosure } from "@heroui/react";
+import { addToast, Card, useDisclosure } from "@heroui/react";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import LoadingPage from "./loading";
 import { TRANSACTION_CONFIRMATION_ENDPOINTS } from "./meta/constants";
 
 export default function TransactionConfirm() {
-  const router = useRouter();
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
-  const [showError, setShowError] = useState(false);
 
   const { paymentPublicId } = useParams();
 
@@ -25,7 +23,7 @@ export default function TransactionConfirm() {
     loadToken();
   }, [loadToken]);
 
-  const { fetch, error, data } = useDataGetter<ITransactionConfim>({
+  const { fetch, error, data, loading : fetchLoading } = useDataGetter<ITransactionConfim>({
     url: TRANSACTION_CONFIRMATION_ENDPOINTS.get(paymentPublicId),
     token: accessToken,
   });
@@ -42,9 +40,18 @@ export default function TransactionConfirm() {
     }
   }, [loading]);
 
+  useEffect(() => {
+    if (error) {
+      addToast({
+        title: error,
+        color: "danger",
+      });
+    }
+  }, [error]);
+
   return (
     <>
-      {loading ? (
+      {loading || fetchLoading ? (
         <LoadingPage />
       ) : (
         <main className="transacton-confirm main-container justify-around">
@@ -77,13 +84,12 @@ export default function TransactionConfirm() {
             </section>
           </div>
           <section className="sticky-footer">
-            <ConfirmModal isOpen={isOpen} onOpenChange={onOpenChange} isCustomer={!isPurchased} params={paymentPublicId} />
+            <ConfirmModal isOpen={isOpen} onOpenChange={onOpenChange} isPurchased={isPurchased} params={paymentPublicId} />
             <ActionButton
               buttons={[
                 {
                   text: "لغو معامله",
                   colorType: "cancel",
-                  //   onClick: () => router.push("/price-confirm/"), redirect be chat
                 },
                 {
                   text: "تایید معامله",

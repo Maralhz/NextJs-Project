@@ -5,8 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@heroui/react";
 import Image from "next/image";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 
 export default function TransactionStarted() {
+  const { paymentPublicId } = useParams();
+
   const handleBackToMainSite = () => {
     const externalUrl = new URL("https://open-platform-redirect.divar.ir/completion");
     window.location.href = externalUrl.toString();
@@ -34,7 +37,7 @@ export default function TransactionStarted() {
                 <p className="text-secondary-foreground font-semibold text-sm">در انتظار ارسال کالا</p>
                 <p className="text-card-info text-sm">اطلاعات را بارگذاری کنید</p>
               </div>
-              <Link href="./posting-method">
+              <Link href={`/posting-method/${paymentPublicId}`}>
                 <Button className="bg-cancel hover:bg-brown text-xs px-4 py-2">ثبت اطلاعات مرسوله</Button>
               </Link>
             </CardBody>

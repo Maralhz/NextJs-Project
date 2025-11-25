@@ -8,7 +8,13 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrig
 import { Textarea } from "@/components/ui/textarea";
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { postingOptions } from "./meta/constants";
+import { POST_METHOD_ENDPOINTS, postingOptions } from "./meta/constants";
+import { useDataGetter } from "@/hooks/useDataGetter";
+import { useParams } from "next/navigation";
+import { useAuthStore } from "@/stores/useAuthStore";
+import { addToast } from "@heroui/react";
+import { useUserStore } from "@/stores/useStore";
+import { IOauthUserData } from "@/.next/types/api";
 
 export default function PsotingMethod() {
   const {
@@ -25,6 +31,13 @@ export default function PsotingMethod() {
       otherMethod: "",
     },
   });
+  const { loadToken, accessToken } = useAuthStore();
+
+  useEffect(() => {
+    loadToken();
+  }, [loadToken]);
+
+  const { paymentPublicId } = useParams();
 
   const selectedMethod = watch("postingMethod");
 
@@ -32,29 +45,59 @@ export default function PsotingMethod() {
 
   const isOthersSelected = selectedMethod === "others";
 
+  const createUser = useUserStore((state) => state.createUserData) as IOauthUserData | null;
+
+  const divarAcessToken = createUser?.data?.access_token;
+
+  const handleBackToMainSite = () => {
+    const externalUrl = new URL("https://open-platform-redirect.divar.ir/completion");
+    window.location.href = externalUrl.toString();
+  };
+
   useEffect(() => {
     if (inPersonSelected) {
-      setValue("trackingCode", ""); // reset value
+      setValue("trackingCode", "");
     }
   }, [inPersonSelected, setValue]);
 
-  const onSubmit = async ({}: // amount: paymentAmount,
-  // message: description,
-  IPostingMethodValues) => {};
+  const { fetch: createFetch } = useDataGetter({
+    url: POST_METHOD_ENDPOINTS.create,
+    token: accessToken,
+  });
+
+  const onSubmit = async (values: IPostingMethodValues) => {
+    const { error } = await createFetch({
+      data: {
+        deliveryCode: inPersonSelected ? undefined : values.trackingCode,
+        deliveryNote: isOthersSelected ? values.otherMethod : undefined,
+        description: values?.message,
+        deliveryWay: values?.postingMethod,
+        paymentPublicId,
+        DivarToken: divarAcessToken,
+      },
+    });
+    if (error) {
+      addToast({
+        title: error,
+        color: "danger",
+      });
+      return;
+    }
+    handleBackToMainSite();
+  };
 
   return (
     <main className="postign-method main-container">
       <form className="flex flex-col flex-1" onSubmit={handleSubmit(onSubmit)}>
-        {/* {showError && <Notification title={updateError || getError} fixed />} */}
         <div className="flex-1 px-6">
           <section className="header my-10 px-8 flex flex-col gap-10">
-            <h1 className="font-extrabold text-2xl">تایید و ارسال مرسوله</h1>
+            <h1 className="font-extrabold text-2xl text-panel-btn">تایید و ارسال مرسوله</h1>
             <h2 className="font-semibold text-lg">لطفا اطلاعات پستی مرسوله را وارد کنید</h2>
           </section>
           <section className="inputs flex flex-col gap-10">
             {/* selection */}
             <div className="flex flex-col gap-2">
-              <Label className="text-gray">روش ارسال</Label>
+              <Label className="text-cyan">روش ارسال</Label>
               <Controller
                 name="postingMethod"
                 control={control}
@@ -85,23 +128,19 @@ export default function PsotingMethod() {
             {/* others input */}
             {isOthersSelected && (
               <div className="flex flex-col gap-2">
-                <Label className="text-gray">روش ارسال مورد نظر</Label>
+                <Label className="text-cyan">روش ارسال مورد نظر</Label>
                 <Controller
                   name="otherMethod"
                   control={control}
                   render={({ field }) => (
-                    <Input
-                      {...field}
-                      placeholder="مثلاً پیک موتوری، پست سفارشی و ..."
-                      className="py-6 border-hr bg-card"
-                    />
+                    <Input {...field} placeholder="مثلاً پیک موتوری، پست سفارشی و ..." className="py-6 border-hr bg-card" />
                   )}
                 />
               </div>
             )}
             {/* sec input */}
             <div className={`flex flex-col gap-2 ${inPersonSelected ? "cursor-not-allowed" : "cursor-text"}`}>
-              <Label className="text-gray">کد مرسوله</Label>
+              <Label className="text-cyan">کد مرسوله</Label>
               <Controller
                 name="trackingCode"
                 control={control}
@@ -121,7 +160,7 @@ export default function PsotingMethod() {
             </div>
             {/* textarea */}
             <div className="flex flex-col gap-2">
-              <Label htmlFor="message" className="text-gray">
+              <Label htmlFor="message" className="text-cyan">
                 توضیحات
               </Label>
               <Controller
@@ -144,6 +183,7 @@ export default function PsotingMethod() {
               {
                 text: "ثبت اطلاعات ارسال",
                 type: "submit",
+                colorType: "panel",
                 //   onClick: () => router.push("/price-confirm/"),
               },
             ]}

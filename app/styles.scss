@@ -126,6 +126,7 @@ body {
   text-align: center;
   justify-content: center;
   font-size: 14px;
+  overflow-x: hidden;
 
   .title-header {
     color: var(--gray);
@@ -169,6 +170,7 @@ body {
   }
   .success-card {
     border: 1px solid var(--hr);
+    @apply w-[350px] min-h-[300px] 
   }
   .submit-info {
     background-color: var(--small-card-bg);

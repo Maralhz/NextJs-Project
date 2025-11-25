@@ -1,4 +1,4 @@
-export default function UserDashboardHome() {
+export default function UserDashboardTrades() {
   return (
     <div className="mt-8">
       <div className="bg-green-100 p-4 rounded-lg shadow">

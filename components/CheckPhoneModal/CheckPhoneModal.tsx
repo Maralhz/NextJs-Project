@@ -20,13 +20,13 @@ interface CheckPhoneModalProps {
 const CheckPhoneModal = ({ isOpen, onOpenChange, phoneNumber, orderId, userId }: CheckPhoneModalProps) => {
   const router = useRouter();
 
-  const [error, setError] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
 
   const setDivarUserUpdate = useUserStore((state) => state.setDivarUserData);
 
   const handleConfirm = async (onClose: () => void) => {
     if (!userId || !phoneNumber || !orderId) {
-      setError(true);
+      setError("خطای نامشخصی رخ داده است");
       return;
     }
 
@@ -35,8 +35,9 @@ const CheckPhoneModal = ({ isOpen, onOpenChange, phoneNumber, orderId, userId }:
       phoneNumber,
       orderId,
     });
+
     if (result.error) {
-      setError(true);
+      setError(result.error);
       return;
     }
     setDivarUserUpdate(result.data);

@@ -3,7 +3,7 @@
 import ActionButton from "@/components/ActionButton/ActionButton";
 import { useDataGetter } from "@/hooks/useDataGetter";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { addToast, Card, CardHeader } from "@heroui/react";
+import { addToast, Card, CardBody, CardHeader } from "@heroui/react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
@@ -27,7 +27,12 @@ const paymentSuccess = () => {
 
   const divarAcessToken = createUser?.data?.access_token;
   // ----------------- FETCH --------------
-  const { fetch, error, data } = useDataGetter({
+  const {
+    fetch,
+    error,
+    data,
+    loading: validateLoading,
+  } = useDataGetter({
     url: "payment/v1/deposit-payment/validate-deposit-payment",
     token: accessToken,
     data: { authority, status, token: divarAcessToken },
@@ -58,12 +63,23 @@ const paymentSuccess = () => {
 
   return (
     <>
-      {loading ? (
+      {loading || validateLoading ? (
         <Loading />
       ) : (
         <main className="payment-success main-container">
           <section className="flex flex-1 justify-center items-center px-8">
-            {!error && (
+            {error ? (
+              <Card className="success-card my-4 p-4">
+                <CardHeader className="flex flex-col">
+                  <Image src="/logo/frame.png" alt="success" width={100} height={100} className="mx-auto py-4" />
+                  <span className="congrats text-cancel">پرداخت ناموفق</span>
+                </CardHeader>
+                <CardBody className="flex flex-col justify-between text-center font-semibold text-gray px-4 pb-4 gap-10">
+                  <p>در پرداخت شما مشکلی پیش آمد</p>
+                  <p>اگه از حساب شما مبلغ برداشته شده 3 تا 72 ساعت دیگه برمیگیردد.</p>
+                </CardBody>
+              </Card>
+            ) : (
               <Card className="success-card my-4 p-4">
                 <CardHeader className="flex flex-col">
                   <Image src="/logo/tick-square.png" alt="success" width={100} height={100} className="mx-auto py-4" />
