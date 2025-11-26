@@ -11,9 +11,12 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import LoadingPage from "./loading";
 import { TRANSACTION_CONFIRMATION_ENDPOINTS } from "./meta/constants";
+import CancelModal from "@/components/CancelModal/CancelModal";
 
 export default function TransactionConfirm() {
-  const { isOpen, onOpen, onOpenChange } = useDisclosure();
+  const { isOpen: isConfirmOpen, onOpen: onConfirmOpen, onOpenChange: onConfirmOpenChange } = useDisclosure();
+
+  const { isOpen: isCancelOpen, onOpen: onCancelOpen, onOpenChange: onCancelOpenChange } = useDisclosure();
 
   const { paymentPublicId } = useParams();
 
@@ -23,7 +26,12 @@ export default function TransactionConfirm() {
     loadToken();
   }, [loadToken]);
 
-  const { fetch, error, data, loading : fetchLoading } = useDataGetter<ITransactionConfim>({
+  const {
+    fetch,
+    error,
+    data,
+    loading: fetchLoading,
+  } = useDataGetter<ITransactionConfim>({
     url: TRANSACTION_CONFIRMATION_ENDPOINTS.get(paymentPublicId),
     token: accessToken,
   });
@@ -84,16 +92,18 @@ export default function TransactionConfirm() {
             </section>
           </div>
           <section className="sticky-footer">
-            <ConfirmModal isOpen={isOpen} onOpenChange={onOpenChange} isPurchased={isPurchased} params={paymentPublicId} />
+            <ConfirmModal isOpen={isConfirmOpen} onOpenChange={onConfirmOpenChange} isPurchased={isPurchased} params={paymentPublicId} />
+            <CancelModal isOpen={isCancelOpen} onOpenChange={onCancelOpenChange} params={paymentPublicId} />
             <ActionButton
               buttons={[
                 {
                   text: "لغو معامله",
                   colorType: "cancel",
+                  onClick: () => onCancelOpen(),
                 },
                 {
                   text: "تایید معامله",
-                  onClick: () => onOpen(),
+                  onClick: () => onConfirmOpen(),
                 },
               ]}
             />

@@ -70,7 +70,7 @@ export default function TransactionApproved() {
               <section className="flex flex-1 justify-center items-center px-8">
                 <Card className="success-card my-4 p-4">
                   <CardHeader className="flex flex-col">
-                    <Image src="/logo/frame.png" alt="success" width={100} height={100} className="mx-auto py-4" />
+                    <Image src="/logo/frame.png" alt="error" width={100} height={100} className="mx-auto py-4" />
                     <span className="congrats text-cancel">معامله تایید نشد</span>
                   </CardHeader>
                   <p className="px-8 py-4 font-semibold text-gray">شما معامله را تایید نکردید!</p>

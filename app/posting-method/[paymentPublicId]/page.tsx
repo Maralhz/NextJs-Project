@@ -1,20 +1,20 @@
 "use client";
 
+import { IOauthUserData } from "@/.next/types/api";
 import { IPostingMethodValues } from "@/.next/types/form";
 import ActionButton from "@/components/ActionButton/ActionButton";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { useDataGetter } from "@/hooks/useDataGetter";
+import { useAuthStore } from "@/stores/useAuthStore";
+import { useUserStore } from "@/stores/useStore";
+import { addToast } from "@heroui/react";
+import { useParams } from "next/navigation";
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { POST_METHOD_ENDPOINTS, postingOptions } from "./meta/constants";
-import { useDataGetter } from "@/hooks/useDataGetter";
-import { useParams } from "next/navigation";
-import { useAuthStore } from "@/stores/useAuthStore";
-import { addToast } from "@heroui/react";
-import { useUserStore } from "@/stores/useStore";
-import { IOauthUserData } from "@/.next/types/api";
 
 export default function PsotingMethod() {
   const {

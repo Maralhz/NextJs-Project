@@ -71,7 +71,7 @@ const paymentSuccess = () => {
             {error ? (
               <Card className="success-card my-4 p-4">
                 <CardHeader className="flex flex-col">
-                  <Image src="/logo/frame.png" alt="success" width={100} height={100} className="mx-auto py-4" />
+                  <Image src="/logo/frame.png" alt="error" width={100} height={100} className="mx-auto py-4" />
                   <span className="congrats text-cancel">پرداخت ناموفق</span>
                 </CardHeader>
                 <CardBody className="flex flex-col justify-between text-center font-semibold text-gray px-4 pb-4 gap-10">
