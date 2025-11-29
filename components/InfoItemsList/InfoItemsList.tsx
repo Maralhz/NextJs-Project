@@ -11,9 +11,10 @@ interface InfoItem {
 
 interface InfoItemListProps {
   items: InfoItem[];
+  showDiscountCode?: boolean;
 }
 
-const InfoItemList: FC<InfoItemListProps> = ({ items }) => {
+const InfoItemList: FC<InfoItemListProps> = ({ items, showDiscountCode = true }) => {
   return (
     <section className="information mt-6 flex gap-2 flex-col p-2 font-bold text-secondary-foreground">
       {items.map((item, idx) => (
@@ -22,16 +23,19 @@ const InfoItemList: FC<InfoItemListProps> = ({ items }) => {
             <p>{item.label}</p>
             <p className="truncate max-w-[100px]">{item.value}</p>
           </div>
-          <hr className="text-hr" />
+          {/* Only show hr if it's not the last item or if discount code will show */}
+          {(idx !== items.length - 1 || showDiscountCode) && <hr className="text-hr" />}
         </div>
       ))}
-      <div className="flex flex-row justify-between pr-4 items-center">
-        <p className="w-3/4 text-start">کد تخفیف:</p>
-        <div className="flex flex-row gap-1">
-          <Input className="w-2/3" />
-          <Button>اعمال</Button>
+      {showDiscountCode && (
+        <div className="flex flex-row justify-between pr-4 items-center">
+          <p className="w-3/4 text-start">کد تخفیف:</p>
+          <div className="flex flex-row gap-1">
+            <Input className="w-2/3" />
+            <Button>اعمال</Button>
+          </div>
         </div>
-      </div>
+      )}
     </section>
   );
 };

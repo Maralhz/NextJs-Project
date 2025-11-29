@@ -8,8 +8,9 @@ export interface Trade {
   item: string;
   amount: string;
   code: string;
-  status: string; // English
-  statusFa: string; // Persian
+  status: string;
+  statusFa: string;
+  dataId?: any;
 }
 
 const statusColors: Record<string, string> = {
@@ -50,11 +51,11 @@ export default function TradeCard({ trade }: { trade: Trade }) {
     <Link href={`order-details`} className="block">
       <Card className="border-hr border min-h-[90px] bg-card px-2 mt-4">
         <CardHeader className="flex flex-row justify-between">
-          <p className="text-sm font-semibold truncate max-w-[160px]">
+          <p className="text-sm font-semibold truncate max-w-35">
             <span className={typeColors[trade.type]}>{typeLabels[trade.type]}</span> {trade.item}
           </p>
           <div>
-            <div className={`text-xs px-4 py-2 text-white rounded-lg truncate max-w-[140px] ${statusColors[trade.status]}`}>
+            <div className={`text-xs px-4 py-2 text-white rounded-lg truncate max-w-40 ${statusColors[trade.status]}`}>
               {trade.statusFa}
             </div>
           </div>

@@ -19,7 +19,7 @@ export default function UserDashboardFooter({ navItems }: UserDashboardFooterPro
 
   return (
     <footer className="fixed bottom-10 left-1/2 transform -translate-x-1/2 pointer-events-none z-50">
-      <div className="max-w-full min-w-[400px] bg-white rounded-2xl shadow-md mx-auto flex justify-around px-4 py-2 pointer-events-auto">
+      <div className="max-w-full min-w-[360px] bg-white rounded-2xl shadow-md mx-auto flex justify-around px-4 py-2 pointer-events-auto">
         {navItems.map((item) => {
           const isActive = pathname === item.href;
 

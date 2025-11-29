@@ -1,26 +1,18 @@
 "use client";
 
-import { IWalletData } from "@/.next/types/api";
+import { IDashboardOrdersData, IWalletData } from "@/.next/types/api";
+import TradeCard, { Trade } from "@/components/TradeCard/TradeCard";
 import { useDataGetter } from "@/hooks/useDataGetter";
+import { useInfiniteScroll } from "@/hooks/useInfiniteScroll";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { addToast, Card, CardBody } from "@heroui/react";
+import { addToast, Card, CardBody, Spinner } from "@heroui/react";
 import Image from "next/image";
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { USER_DASHBOARD_ENDPOINTS } from "../meta/constants";
 import LoadingPage from "./loading";
-import TradeCard, { Trade } from "@/components/TradeCard/TradeCard";
+import { mapBackendToTrade } from "../meta/utils";
 
 export default function UserDashboardHome() {
-  function mapBackendToTrade(item: any): Trade {
-    return {
-      type: item.userSide === "خرید" ? "BUY" : "SELL",
-      item: item.productTitle,
-      amount: item.paymentAmount,
-      code: item.orderTransactionCode,
-      status: item.status, // English value
-      statusFa: item.statusFa, // Persian title (backend sends)
-    };
-  }
   const { loading, loadToken, accessToken } = useAuthStore();
 
   useEffect(() => {
@@ -36,48 +28,55 @@ export default function UserDashboardHome() {
     token: accessToken,
   });
 
-  const {
-    fetch: ordersFetch,
-    data: ordersData,
-    loading: ordersLoading,
-  } = useDataGetter({
-    url: USER_DASHBOARD_ENDPOINTS.getInprogressOrders,
-    token: accessToken,
-  });
-
-  useEffect(() => {
-    if (loading) return;
-    const fetchData = async () => {
-      const { error } = await walletFetch();
-      console.log({ error });
-      if (error) {
-        addToast({
-          title: error,
-          color: "danger",
-        });
-        return;
-      }
-      const { error: ordersError } = await ordersFetch();
-      if (ordersError) {
-        addToast({
-          title: ordersError,
-          color: "danger",
-        });
-        return;
-      }
-    };
-    fetchData();
-  }, [loading]);
-
   const phoneNumber = walletData?.data?.phoneNumber;
   const balance = walletData?.data?.balance;
+
+  const { fetch: ordersFetch } = useDataGetter<IDashboardOrdersData>({
+    url: USER_DASHBOARD_ENDPOINTS.getInprogressOrders,
+    token: accessToken,
+    data: { size: 10 },
+  });
+
+  // fetching wallet
+  useEffect(() => {
+    if (loading) return;
+
+    const fetchWallet = async () => {
+      const { error } = await walletFetch();
+      if (error) addToast({ title: error, color: "danger" });
+    };
+
+    fetchWallet();
+  }, [loading]);
+
+  // more size
+  const fetchOrders = useCallback(async (size: number) => {
+    if (loading) return [];
+    const { data, error } = await ordersFetch({ params: { size } });
+    if (error) {
+      addToast({ title: error, color: "danger" });
+      return [];
+    }
+    return data?.data?.data?.map(mapBackendToTrade) || [];
+  }, [loading]);
+
+  const {
+    items: orders,
+    isFetching,
+    hasNext,
+    lastElementRef,
+  } = useInfiniteScroll<Trade>({
+    fetcher: fetchOrders,
+    initialSize: 10,
+    step: 10,
+  });
+
   return (
     <>
-      {loading || walletLoading || ordersLoading ? (
+      {loading || walletLoading ? (
         <LoadingPage />
       ) : (
         <div className="flex flex-col flex-1">
-          {/* Top content stays at top */}
           <div className="flex flex-col gap-4">
             <header>
               <h1 className="font-extrabold text-lg text-right">کاربر گرامی خوش ‌آمدی!</h1>
@@ -93,16 +92,30 @@ export default function UserDashboardHome() {
               </CardBody>
             </Card>
           </div>
-          {!ordersData ? (
+
+          {/* Orders List */}
+          {orders.length === 0 ? (
             <div className="flex-1 flex flex-col justify-center items-center text-center">
               <h2 className="font-extrabold text-xl mb-2">معامله بازی وجود ندارد!</h2>
               <p>با شروع معاملات جدید ، می‌توانید آخرین وضعیت معاملات خود را در اینجا مشاهده کنید.</p>
             </div>
           ) : (
             <>
-              {ordersData?.data?.data?.map((order: any) => (
-                <TradeCard key={order.id} trade={mapBackendToTrade(order)} />
+              {orders.map((trade, i) => (
+                <div ref={i === orders.length - 1 ? lastElementRef : null}>
+                  <TradeCard trade={trade} key={trade.dataId} />
+                </div>
               ))}
+
+              {/* Loading spinner */}
+              {isFetching && (
+                <div className="flex items-center justify-center h-24">
+                  <Spinner className="w-12 h-12 animate-spin text-primary" />
+                </div>
+              )}
+
+              {/* End message */}
+              {!hasNext && <p className="text-center text-sm text-muted-foreground py-8">همه معاملات لود شدند</p>}
             </>
           )}
         </div>

@@ -1,0 +1,16 @@
+export const ORDER_STATUS_OPTIONS = [
+  { value: "PENDING_CUSTOMER", label: "در انتظار اقدام خریدار" },
+  { value: "PENDING_SALESMAN", label: "در انتظار اقدام فروشنده" },
+  { value: "PENDING_APPROVE_SALESMAN", label: "در انتظار تأیید فروشنده" },
+  { value: "PENDING_PAYMENT", label: "در انتظار پرداخت" },
+  { value: "PENDING_APPROVED_ORDER_BY_SUPPLY", label: "در انتظار تأیید آماده‌سازی کالا توسط فروشنده" },
+  { value: "CANCELED_BY_SELLER", label: "لغو شده توسط فروشنده" },
+  { value: "IN_DELIVERY_PROCESS", label: "در حال ارسال" },
+  { value: "PENDING_CUSTOMER_CONFIRMATION", label: "در انتظار تأیید خریدار" },
+  { value: "CUSTOMER_APPROVED_PRODUCT", label: "تأیید محصول توسط خریدار" },
+  { value: "CUSTOMER_REJECTED_PRODUCT", label: "رد محصول توسط خریدار" },
+  { value: "CANCELED", label: "لغو شده" },
+  { value: "CANCELED_BY_SYSTEM", label: "لغو شده توسط سیستم" },
+  { value: "COMPLETED", label: "تکمیل شده" },
+  { value: "DISPUTE", label: "در وضعیت داوری" },
+];

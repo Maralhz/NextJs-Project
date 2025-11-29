@@ -34,8 +34,9 @@
   --brown: #713a3f;
   --card-info: #6e6e74;
   --panel-btn: #29b39f;
-  --yellow: #ECAC31;
-  --button-gray : #E9E9EA;
+  --yellow: #ecac31;
+  --button-gray: #e9e9ea;
+  --border: #cacacc;
 }
 
 /* 
@@ -79,6 +80,7 @@
   --color-panel-btn: var(--panel-btn);
   --color-yellow: var(--yellow);
   --color-button-gray: var(--button-gray);
+  --color-border: var(--border);
 }
 
 /* 
@@ -174,7 +176,7 @@ body {
   }
   .success-card {
     border: 1px solid var(--hr);
-    @apply w-[350px] min-h-[300px] 
+    @apply w-[350px] min-h-[300px];
   }
   .submit-info {
     background-color: var(--small-card-bg);
