@@ -3,13 +3,13 @@
 import { ApiRequest } from "@/utils/apiRequest";
 import { cookieAction } from "../../cookie/cookieAction";
 
-interface GetDivarUserDataParams {
+interface GetUserDataParams {
     userId: string;
     phoneNumber: string;
     orderId: string;
 }
 
-export async function getDivarUserData({ userId, phoneNumber, orderId }: GetDivarUserDataParams) {
+export async function getUserData({ userId, phoneNumber, orderId }: GetUserDataParams) {
     try {
         const response = await ApiRequest({
             url: `orders/v1/divar/divar-order-update-user`,

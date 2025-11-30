@@ -1,6 +1,6 @@
 "use client";
 
-import { getDivarUserData } from "@/app/actions/oauth/divar/getDivarUserData";
+import { getUserData } from "@/app/actions/oauth/divar/getUserData";
 import { useUserStore } from "@/stores/useStore";
 import { Modal, ModalBody, ModalContent, ModalFooter, ModalHeader } from "@heroui/react";
 import Image from "next/image";
@@ -30,7 +30,7 @@ const CheckPhoneModal = ({ isOpen, onOpenChange, phoneNumber, orderId, userId }:
       return;
     }
 
-    const result = await getDivarUserData({
+    const result = await getUserData({
       userId,
       phoneNumber,
       orderId,

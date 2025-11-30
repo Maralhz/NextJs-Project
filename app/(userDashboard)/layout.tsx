@@ -2,7 +2,7 @@
 
 import CoinIcon from "@/components/Icons/CoinIcon";
 import HomeIcon from "@/components/Icons/HomeIcon";
-import ProfileIcon from "@/components/Icons/ProfileIcon";
+import WalletIcon from "@/components/Icons/WalletIcon";
 import UserDashboardFooter from "@/components/UserDashboardFooter/UserDashboardFooter";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -12,7 +12,7 @@ export default function UserDashboardLayout({ children }: { children: React.Reac
   const navItems = [
     { name: "خانه", icon: <HomeIcon className="" />, href: "/user-dashboard" },
     { name: "معاملات", icon: <CoinIcon />, href: "/user-dashboard/trades" },
-    { name: "پروفایل", icon: <ProfileIcon />, href: "/user-dashboard/profile" },
+    { name: "کیف پول", icon: <WalletIcon />, href: "/user-dashboard/wallet" },
   ];
 
   const pathname = usePathname();

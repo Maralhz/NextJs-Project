@@ -41,6 +41,7 @@ const CheckNationalCodeModal = ({ isOpen, onOpenChange, phoneNumber }: CheckNati
       coding: "",
     },
   });
+  
   const onSubmit = async ({ coding }: IModalValues) => {
     const { error } = await verifyFetch({
       data: { nationalCode: coding },

@@ -8,6 +8,7 @@ import { Controller, useForm } from "react-hook-form";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { ORDER_STATUS_OPTIONS } from "./meta/constants";
+import { SelectField } from "../SelectField/SelectField";
 interface FilterModalProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
@@ -100,26 +101,14 @@ export default function FilterModal({ isOpen, onOpenChange, onApply }: FilterMod
                   />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <Label htmlFor="status">وضعیت معامله</Label>
-                  <Controller
+                  <SelectField
                     name="status"
                     control={control}
-                    render={({ field }) => (
-                      <Select value={status} onValueChange={(val) => setStatus(val)}>
-                        <SelectTrigger className="w-full py-6 border-hr bg-card" dir="rtl">
-                          <SelectValue placeholder="وضعیت معامله را برای فیلترینگ انتخاب کنید" className="text-center" />
-                        </SelectTrigger>
-                        <SelectContent className="border-none bg-white shadow-md">
-                          <SelectGroup dir="rtl">
-                            {ORDER_STATUS_OPTIONS.map((s) => (
-                              <SelectItem key={s.value} value={s.value} className="cursor-pointer data-highlighted:bg-very-light-gray py-4">
-                                {s.label}
-                              </SelectItem>
-                            ))}
-                          </SelectGroup>
-                        </SelectContent>
-                      </Select>
-                    )}
+                    label="وضعیت معامله"
+                    placeholder="وضعیت معامله را برای فیلترینگ انتخاب کنید"
+                    options={ORDER_STATUS_OPTIONS}
+                    width="w-full"
+                    labelStyle="font-bold text-secondary-foreground"
                   />
                 </div>
               </form>

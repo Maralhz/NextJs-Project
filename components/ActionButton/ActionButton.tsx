@@ -46,15 +46,15 @@ const ActionButton = ({ buttons, smallSize, className }: Props) => {
         }
 
         // === Width Logic ===
-        let widthClass = btn.width || "w-full"; // priority: explicit width
+        let widthClass = btn.width || ""; // priority: explicit width
 
         if (!btn.width) {
           if (buttons.length === 1) {
-            widthClass = "w-full";
+            widthClass = "flex-1";
           } else if (buttons.length === 2) {
-            widthClass = index === 0 ? "w-1/3" : "w-2/3";
+            widthClass = index === 0 ? "flex-[1]" : "flex-[2]";
           } else if (buttons.length === 3) {
-            widthClass = "w-1/3";
+            widthClass = "flex-1";
           }
         }
         const combinedClassName = [

@@ -77,7 +77,7 @@ export default function UserDashboardHome() {
         <LoadingPage />
       ) : (
         <div className="flex flex-col flex-1">
-          <div className="flex flex-col gap-4">
+          <section className="intro flex flex-col gap-4">
             <header>
               <h1 className="font-extrabold text-lg text-right">کاربر گرامی خوش ‌آمدی!</h1>
             </header>
@@ -91,7 +91,7 @@ export default function UserDashboardHome() {
                 <span>{balance ? `${Number(balance).toLocaleString("en-US")} ریال` : "-"}</span>
               </CardBody>
             </Card>
-          </div>
+          </section>
 
           {/* Orders List */}
           {orders.length === 0 ? (

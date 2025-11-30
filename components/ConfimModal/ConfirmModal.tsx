@@ -16,9 +16,10 @@ interface ConfirmModalProps {
   onOpenChange: () => void;
   isPurchased?: Boolean;
   params?: any;
+  isRecieved?: boolean;
 }
 
-const ConfirmModal = ({ isOpen, onOpenChange, isPurchased, params }: ConfirmModalProps) => {
+const ConfirmModal = ({ isOpen, onOpenChange, isPurchased, params, isRecieved = false }: ConfirmModalProps) => {
   const router = useRouter();
   const { loadToken, accessToken } = useAuthStore();
 
@@ -62,11 +63,14 @@ const ConfirmModal = ({ isOpen, onOpenChange, isPurchased, params }: ConfirmModa
             <ModalBody>
               <div className="flex flex-col gap-4 justify-between mt-4 font-bold">
                 <Image src="/logo/Products.png" alt="logo" width={120} height={120} className="mx-auto" />
-                {!isPurchased ? (
-                  <span>با توجه به قیمت پیشنهاد شده معامله رو تایید میکنید؟</span>
-                ) : (
+                {isRecieved ? (
+                  <span>آیا سفارش به دست شما رسیده است؟</span>
+                ) : isPurchased ? (
                   <p>با توجه به قیمت خریداری معامله رو تایید میکنید؟</p>
+                ) : (
+                  <span>با توجه به قیمت پیشنهاد شده معامله رو تایید میکنید؟</span>
                 )}
+                {isRecieved && <p className="text-danger">درصورت تایید‌ وضعیت سفارش به تحویل شده تغییر کرده و امکان شکایت و پیگیری وجود ندارد.</p>}
               </div>
             </ModalBody>
             <ModalFooter className="flex justify-center">

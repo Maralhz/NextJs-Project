@@ -15,7 +15,7 @@ export default function CreateOrder() {
     sessionStorage.setItem("oauth_started", "true");
     const externalUrl = new URL("https://oauth.divar.ir/oauth2/auth?response_type=code");
     externalUrl.searchParams.set("client_id", "swamp-root-bell");
-    externalUrl.searchParams.set("redirect_uri", "https://recorder-licenses-nails-player.trycloudflare.com/order");
+    externalUrl.searchParams.set("redirect_uri", "https://sleeps-checked-five-similarly.trycloudflare.com/order");
     externalUrl.searchParams.set("scope", `USER_PHONE USER_ID CONVERSATION_SEND_MESSAGE.${chat}`);
     externalUrl.searchParams.set("state", `${id}`);
     window.location.href = externalUrl.toString();

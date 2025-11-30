@@ -15,6 +15,7 @@ import { useParams } from "next/navigation";
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { POST_METHOD_ENDPOINTS, postingOptions } from "./meta/constants";
+import { SelectField } from "@/components/SelectField/SelectField";
 
 export default function PsotingMethod() {
   const {
@@ -97,31 +98,15 @@ export default function PsotingMethod() {
           <section className="inputs flex flex-col gap-10">
             {/* selection */}
             <div className="flex flex-col gap-2">
-              <Label className="text-cyan">روش ارسال</Label>
-              <Controller
+              <SelectField
                 name="postingMethod"
                 control={control}
+                label="روش ارسال"
+                options={postingOptions}
                 rules={{ required: "روش ارسال اجباری است" }}
-                render={({ field }) => (
-                  <Select onValueChange={field.onChange} value={field.value}>
-                    <SelectTrigger className="w-full py-6 border-hr bg-card" dir="rtl">
-                      <SelectValue placeholder="روش ارسال را انتخاب کنید" className="text-center" />
-                    </SelectTrigger>
-                    <SelectContent className="border-none bg-white shadow-md">
-                      <SelectGroup dir="rtl">
-                        {postingOptions.map((option) => (
-                          <SelectItem
-                            key={option.value}
-                            value={option.value}
-                            className="cursor-pointer data-highlighted:bg-very-light-gray py-3"
-                          >
-                            {option.label}
-                          </SelectItem>
-                        ))}
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                )}
+                placeholder="روش ارسال را انتخاب کنید"
+                itemClassName="data-highlighted:bg-very-light-gray"
+                labelStyle="text-cyan"
               />
               {errors.postingMethod && <p className="text-red-500 text-sm">{errors.postingMethod.message}</p>}
             </div>
