@@ -8,9 +8,9 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import { addToast, Card, CardBody, Spinner } from "@heroui/react";
 import Image from "next/image";
 import { useCallback, useEffect } from "react";
-import { USER_DASHBOARD_ENDPOINTS } from "../meta/constants";
+import { USER_DASHBOARD_ENDPOINTS } from "./meta/constants";
 import LoadingPage from "./loading";
-import { mapBackendToTrade } from "../meta/utils";
+import { mapBackendToTrade } from "./meta/utils";
 
 export default function UserDashboardHome() {
   const { loading, loadToken, accessToken } = useAuthStore();

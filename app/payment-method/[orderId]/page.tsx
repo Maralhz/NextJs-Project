@@ -136,7 +136,7 @@ const PaymentMethod = () => {
 
   const confirmSelected = selectedPaymentMethod === "confirm";
 
-  const submitButtonText = status ? status : isOwner && confirmSelected ? "تایید و ارسال پیام" : !submitDisabled ? "تایید" : "تایید"; //TODO
+  const submitButtonText = status ? status : isOwner && confirmSelected ? "تایید و ارسال پیام" : !submitDisabled ? "تایید" : "تایید";
 
   const filteredOptions = radioOptions.map((option) => ({
     ...option,
@@ -190,6 +190,10 @@ const PaymentMethod = () => {
       const zarinpalResult = await zarinpalFetch({
         data: { paymentId: id },
       });
+      addToast({
+        title: codingResult?.data?.message,
+        color: "success",
+      });
 
       const paymentUrl = zarinpalResult?.data?.data?.paymentUrl;
       if (paymentUrl) {
@@ -199,6 +203,8 @@ const PaymentMethod = () => {
     }
     onOpen();
   };
+
+  const agree = watch("agree");
 
   return (
     <>
@@ -257,7 +263,16 @@ const PaymentMethod = () => {
                 />
               )}
             />
-            <CheckNationalCodeModal onOpenChange={onOpenChange} isOpen={isOpen} phoneNumber={phoneNumber} />
+            <CheckNationalCodeModal
+              onOpenChange={onOpenChange}
+              isOpen={isOpen}
+              phoneNumber={phoneNumber}
+              isCustomer={isCustomer}
+              isAgreed={agree}
+              zarinpalFetch={zarinpalFetch}
+              paymentId={id}
+              fetchCoding={fetchCoding}
+            />
             <section className="sticky-footer">
               <ActionButton
                 buttons={[

@@ -10,7 +10,7 @@ import { useCallback, useEffect, useState } from "react";
 import { TRADES_ENDPOINTS } from "./meta/constants";
 import { addToast, Spinner } from "@heroui/react";
 import LoadingPage from "./loading";
-import { mapBackendToTrade } from "../../meta/utils";
+import { mapBackendToTrade } from "../meta/utils";
 import { useInfiniteScroll } from "@/hooks/useInfiniteScroll";
 
 export default function UserDashboardTrades() {

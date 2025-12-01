@@ -1,7 +1,7 @@
 "use client";
 
 import ActionButton from "@/components/ActionButton/ActionButton";
-import CheckShabaModal from "@/components/CheckShabaModal/CheckShabaModal";
+import CheckIbanModal from "@/components/CheckIbanModal/CheckIbanModal";
 import ArchiveIcon from "@/components/Icons/ArchiveIcon";
 import ArrowLeftIcon from "@/components/Icons/ArrowLeftIcon";
 import TimerIcon from "@/components/Icons/TimerIcon";
@@ -41,7 +41,7 @@ export default function UserDashboardWallet() {
         <span className="text-[16px] font-semibold text-card-info">تاریخچه برداشت‌ها</span>
         <ArrowLeftIcon />
       </div>
-      <CheckShabaModal onOpenChange={onOpenChange} isOpen={isOpen} />
+      <CheckIbanModal onOpenChange={onOpenChange} isOpen={isOpen} />
     </div>
   );
 }

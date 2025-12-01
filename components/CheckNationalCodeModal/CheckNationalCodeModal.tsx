@@ -3,7 +3,7 @@
 import { IModalValues } from "@/.next/types/form";
 import { useDataGetter } from "@/hooks/useDataGetter";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { Modal, ModalBody, ModalContent, ModalFooter, ModalHeader } from "@heroui/react";
+import { addToast, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader } from "@heroui/react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -17,9 +17,23 @@ interface CheckNationalCodeProps {
   isOpen: boolean;
   onOpenChange: () => void;
   phoneNumber?: string;
+  isCustomer?: boolean;
+  isAgreed?: boolean;
+  fetchCoding: (options: { data: any }) => Promise<any>;
+  zarinpalFetch: (options: { data: any }) => Promise<any>;
+  paymentId?: any;
 }
 
-const CheckNationalCodeModal = ({ isOpen, onOpenChange, phoneNumber }: CheckNationalCodeProps) => {
+const CheckNationalCodeModal = ({
+  isOpen,
+  onOpenChange,
+  phoneNumber,
+  isCustomer,
+  isAgreed,
+  fetchCoding,
+  zarinpalFetch,
+  paymentId,
+}: CheckNationalCodeProps) => {
   const router = useRouter();
   const { loadToken, accessToken } = useAuthStore();
 
@@ -41,12 +55,39 @@ const CheckNationalCodeModal = ({ isOpen, onOpenChange, phoneNumber }: CheckNati
       coding: "",
     },
   });
-  
+
   const onSubmit = async ({ coding }: IModalValues) => {
     const { error } = await verifyFetch({
       data: { nationalCode: coding },
     });
     if (error) {
+      return;
+    }
+    let body: any = {};
+
+    if (isCustomer) {
+      body = {
+        teamAndConditionCustomer: isAgreed,
+      };
+    } else {
+      body = {
+        teamAndConditionSalesMan: isAgreed,
+      };
+    }
+    const result = await fetchCoding({ data: body });
+    if (result?.data?.data === true) {
+      const zarinpalResult = await zarinpalFetch({
+        data: { paymentId },
+      });
+      addToast({
+        title: result?.data?.message,
+        color: "success",
+      });
+
+      const paymentUrl = zarinpalResult?.data?.data?.paymentUrl;
+      if (paymentUrl) {
+        window.location.href = paymentUrl;
+      }
       return;
     }
   };
@@ -92,6 +133,7 @@ const CheckNationalCodeModal = ({ isOpen, onOpenChange, phoneNumber }: CheckNati
                 </div>
                 {verfiyError && <Notification title={verfiyError} color="danger" />}
                 <ActionButton
+                  className="mb-4"
                   buttons={[
                     {
                       text: "تایید و استعلام",

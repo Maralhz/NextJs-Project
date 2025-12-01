@@ -14,6 +14,7 @@ interface SelectFieldProps {
   itemClassName?: string;
   labelStyle?: string;
   width?: string;
+  className?: string;
 }
 
 export const SelectField = ({
@@ -28,20 +29,17 @@ export const SelectField = ({
   itemClassName,
   labelStyle,
   width,
+  className,
 }: SelectFieldProps) => (
   <Controller
     name={name}
     control={control}
     rules={rules}
     render={({ field }) => (
-      <div
-        className={`flex flex-col gap-2 ${
-          width || "w-full"
-        }`}
-      >
+      <div className={`flex flex-col gap-2 ${width || "w-full"}`}>
         <Label className={`px-1 ${labelStyle ? labelStyle : "text-secondary-foreground font-bold"}`}>{label}</Label>
         <Select onValueChange={field.onChange} value={field.value || defaultValue} disabled={disabled}>
-          <SelectTrigger className="w-full py-6 border-hr bg-card" dir="rtl">
+          <SelectTrigger className={`w-full py-6 border-hr bg-card ${className}`} dir="rtl">
             <SelectValue placeholder={placeholder || label} className="text-center" />
           </SelectTrigger>
           <SelectContent className="border-none bg-white shadow-md">

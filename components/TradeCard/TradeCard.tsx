@@ -1,5 +1,3 @@
-"use client";
-
 import { Card, CardBody, CardHeader } from "@heroui/react";
 import Link from "next/link";
 
@@ -11,6 +9,7 @@ export interface Trade {
   status: string;
   statusFa: string;
   dataId?: any;
+  publicId?:string;
 }
 
 const statusColors: Record<string, string> = {
@@ -45,10 +44,10 @@ const typeLabels: Record<Trade["type"], string> = {
   BUY: "خرید",
   SELL: "فروش",
 };
-
 export default function TradeCard({ trade }: { trade: Trade }) {
+
   return (
-    <Link href={`order-details`} className="block">
+    <Link href={`/order-details/${trade.publicId}`} className="block">
       <Card className="border-hr border min-h-[90px] bg-card px-2 mt-4">
         <CardHeader className="flex flex-row justify-between">
           <p className="text-sm font-semibold truncate max-w-35">

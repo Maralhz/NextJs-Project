@@ -9,5 +9,6 @@ export function mapBackendToTrade(item: any): Trade {
         code: item.orderTransactionCode,
         status: item.status,
         statusFa: item.statusFa,
+        publicId : item.publicId
     };
 }
