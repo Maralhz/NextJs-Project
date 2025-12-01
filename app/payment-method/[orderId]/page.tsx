@@ -1,6 +1,6 @@
 "use client";
 
-import { IOauthUserData, IProdoctInformation } from "@/.next/types/api";
+import { IProdoctInformation } from "@/.next/types/api";
 import { IConfirmFormValues } from "@/.next/types/form";
 import ActionButton from "@/components/ActionButton/ActionButton";
 import CheckboxAgreement from "@/components/CheckboxAgreement/CheckboxAgreement";
@@ -10,7 +10,7 @@ import InfoItemList from "@/components/InfoItemsList/InfoItemsList";
 import Notification from "@/components/Notification/Notification";
 import { useDataGetter } from "@/hooks/useDataGetter";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { useUserStore } from "@/stores/useStore";
+import { useDivarAuthStore } from "@/stores/useDivarAuthStore";
 import { useDisclosure } from "@heroui/modal";
 import { addToast } from "@heroui/react";
 import { useParams, useRouter } from "next/navigation";
@@ -29,15 +29,14 @@ const PaymentMethod = () => {
   // ----------- MODAL ------------------
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
   // -----------ACCESS TOKEN ---------
-  const createUser = useUserStore((state) => state.createUserData) as IOauthUserData | null;
-
-  const divarAcessToken = createUser?.data?.access_token;
+  const { accessToken: divarAccessToken, loadToken: loadDivarToken, loading: divarTokenLoading } = useDivarAuthStore();
 
   const { loading, loadToken, accessToken } = useAuthStore();
 
   useEffect(() => {
     loadToken();
-  }, [loadToken]);
+    loadDivarToken();
+  }, [loadToken, loadDivarToken]);
 
   // --------------FORM---------------
   const {
@@ -88,11 +87,11 @@ const PaymentMethod = () => {
   }, [termAndCondition, setValue]);
 
   useEffect(() => {
-    if (!hasFetched.current && orderId && !loading) {
+    if (!hasFetched.current && orderId && !loading && !divarTokenLoading) {
       hasFetched.current = true;
       fetch({ urlParams: orderId });
     }
-  }, [orderId, loading]);
+  }, [orderId, loading, divarTokenLoading]);
 
   const infoItems = buildInfoItems({
     productTitle,
@@ -105,7 +104,7 @@ const PaymentMethod = () => {
     url: API_ENDPOINTS_PAYMENT.paymentNotify,
     token: accessToken,
     data: {
-      token: divarAcessToken,
+      token: divarAccessToken,
       paymentId: id,
       paymentPublicId,
     },
@@ -115,7 +114,7 @@ const PaymentMethod = () => {
     url: API_ENDPOINTS_PAYMENT.sendNotificationChat,
     token: accessToken,
     data: {
-      token: divarAcessToken,
+      token: divarAccessToken,
       paymentId: id,
       paymentPublicId,
     },

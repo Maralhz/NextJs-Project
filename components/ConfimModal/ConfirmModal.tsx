@@ -1,9 +1,8 @@
 "use client";
 
-import { IOauthUserData } from "@/.next/types/api";
 import { useDataGetter } from "@/hooks/useDataGetter";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { useUserStore } from "@/stores/useStore";
+import { useDivarAuthStore } from "@/stores/useDivarAuthStore";
 import { addToast, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader } from "@heroui/react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -22,18 +21,16 @@ interface ConfirmModalProps {
 const ConfirmModal = ({ isOpen, onOpenChange, isPurchased, params, isRecieved = false }: ConfirmModalProps) => {
   const router = useRouter();
   const { loadToken, accessToken } = useAuthStore();
+  const { accessToken: divarAccessToken, loadToken: loadDivarToken } = useDivarAuthStore();
 
   useEffect(() => {
     loadToken();
-  }, [loadToken]);
-
-  const createUser = useUserStore((state) => state.createUserData) as IOauthUserData | null;
-
-  const divarAcessToken = createUser?.data?.access_token;
+    loadDivarToken();
+  }, [loadToken, loadDivarToken]);
 
   const { fetch, error: errorMessage } = useDataGetter({
     url: !isPurchased ? MODAL_ENDPOINTS.approveOrder : MODAL_ENDPOINTS.approveDelivery,
-    data: { paymentPublicId: params, token: divarAcessToken },
+    data: { paymentPublicId: params, token: divarAccessToken },
     token: accessToken,
   });
 
@@ -70,7 +67,9 @@ const ConfirmModal = ({ isOpen, onOpenChange, isPurchased, params, isRecieved = 
                 ) : (
                   <span>با توجه به قیمت پیشنهاد شده معامله رو تایید میکنید؟</span>
                 )}
-                {isRecieved && <p className="text-danger">درصورت تایید‌ وضعیت سفارش به تحویل شده تغییر کرده و امکان شکایت و پیگیری وجود ندارد.</p>}
+                {isRecieved && (
+                  <p className="text-danger">درصورت تایید‌ وضعیت سفارش به تحویل شده تغییر کرده و امکان شکایت و پیگیری وجود ندارد.</p>
+                )}
               </div>
             </ModalBody>
             <ModalFooter className="flex justify-center">

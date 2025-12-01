@@ -19,7 +19,7 @@ export async function getUserData({ userId, phoneNumber, orderId }: GetUserDataP
         const access_token = response?.data?.access_token;
 
         if (access_token) {
-            await cookieAction(access_token);
+            await cookieAction("access_token", access_token);
         }
         return { data: response };
     } catch (err: any) {

@@ -1,12 +1,12 @@
 'use server'
 import { cookies } from 'next/headers'
 
-export async function cookieAction(access_token?: string) {
+export async function cookieAction(key: string, value?: string) {
     const cookieStore = await cookies()
 
     // SET TOKEN
-    if (access_token) {
-        cookieStore.set('access_token', access_token, {
+    if (value) {
+        cookieStore.set(key, value, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'development',
             sameSite: 'strict',
@@ -17,5 +17,5 @@ export async function cookieAction(access_token?: string) {
     }
 
     // GET TOKEN
-    return cookieStore.get('access_token')?.value ?? null
+    return cookieStore.get(key)?.value ?? null
 }

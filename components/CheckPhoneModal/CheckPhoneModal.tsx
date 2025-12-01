@@ -12,17 +12,19 @@ import Notification from "../Notification/Notification";
 interface CheckPhoneModalProps {
   isOpen: boolean;
   onOpenChange: () => void;
-  phoneNumber?: string;
-  userId?: any;
   orderId?: any;
 }
 
-const CheckPhoneModal = ({ isOpen, onOpenChange, phoneNumber, orderId, userId }: CheckPhoneModalProps) => {
+const CheckPhoneModal = ({ isOpen, onOpenChange, orderId }: CheckPhoneModalProps) => {
   const router = useRouter();
+
+  const createUserData = useUserStore((state) => state.createUserData);
+  const phoneNumber = createUserData?.data?.user?.phone;
+  const userId = createUserData?.data?.user?.userId;
 
   const [error, setError] = useState<string | null>(null);
 
-  const setDivarUserUpdate = useUserStore((state) => state.setDivarUserData);
+  const setUserUpdate = useUserStore((state) => state.setDivarUserData);
 
   const handleConfirm = async (onClose: () => void) => {
     if (!userId || !phoneNumber || !orderId) {
@@ -40,7 +42,7 @@ const CheckPhoneModal = ({ isOpen, onOpenChange, phoneNumber, orderId, userId }:
       setError(result.error);
       return;
     }
-    setDivarUserUpdate(result.data);
+    setUserUpdate(result.data);
     onClose();
     router.push("/price-confirm");
   };

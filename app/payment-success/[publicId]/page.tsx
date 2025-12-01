@@ -3,13 +3,12 @@
 import ActionButton from "@/components/ActionButton/ActionButton";
 import { useDataGetter } from "@/hooks/useDataGetter";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { useDivarAuthStore } from "@/stores/useDivarAuthStore";
 import { addToast, Card, CardBody, CardHeader } from "@heroui/react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import Loading from "./loading";
-import { useUserStore } from "@/stores/useStore";
-import { IOauthUserData } from "@/.next/types/api";
 
 const paymentSuccess = () => {
   const searchParams = useSearchParams();
@@ -18,14 +17,12 @@ const paymentSuccess = () => {
 
   // -----------ACCESS TOKEN ---------
   const { loading, loadToken, accessToken } = useAuthStore();
+  const { accessToken: divarAccessToken, loadToken: loadDivarToken, loading: divarTokenLoading } = useDivarAuthStore();
 
   useEffect(() => {
     loadToken();
-  }, [loadToken]);
-
-  const createUser = useUserStore((state) => state.createUserData) as IOauthUserData | null;
-
-  const divarAcessToken = createUser?.data?.access_token;
+    loadDivarToken();
+  }, [loadToken, loadDivarToken]);
   // ----------------- FETCH --------------
   const {
     fetch,
@@ -35,13 +32,13 @@ const paymentSuccess = () => {
   } = useDataGetter({
     url: "payment/v1/deposit-payment/validate-deposit-payment",
     token: accessToken,
-    data: { authority, status, token: divarAcessToken },
+    data: { authority, status, token: divarAccessToken },
   });
   useEffect(() => {
-    if (!loading) {
+    if (!loading || !divarTokenLoading) {
       fetch();
     }
-  }, [loading]);
+  }, [loading, divarTokenLoading]);
 
   const paymentAmount = data?.data?.paymentAmount;
   const phoneNumber = data?.data?.phoneNumber;

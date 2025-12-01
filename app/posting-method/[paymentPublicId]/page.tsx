@@ -1,21 +1,19 @@
 "use client";
 
-import { IOauthUserData } from "@/.next/types/api";
 import { IPostingMethodValues } from "@/.next/types/form";
 import ActionButton from "@/components/ActionButton/ActionButton";
+import { SelectField } from "@/components/SelectField/SelectField";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useDataGetter } from "@/hooks/useDataGetter";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { useUserStore } from "@/stores/useStore";
+import { useDivarAuthStore } from "@/stores/useDivarAuthStore";
 import { addToast } from "@heroui/react";
 import { useParams } from "next/navigation";
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { POST_METHOD_ENDPOINTS, postingOptions } from "./meta/constants";
-import { SelectField } from "@/components/SelectField/SelectField";
 
 export default function PsotingMethod() {
   const {
@@ -33,10 +31,12 @@ export default function PsotingMethod() {
     },
   });
   const { loadToken, accessToken } = useAuthStore();
+  const { accessToken: divarAccessToken, loadToken: loadDivarToken } = useDivarAuthStore();
 
   useEffect(() => {
     loadToken();
-  }, [loadToken]);
+    loadDivarToken();
+  }, [loadToken, loadDivarToken]);
 
   const { paymentPublicId } = useParams();
 
@@ -45,10 +45,6 @@ export default function PsotingMethod() {
   const inPersonSelected = selectedMethod === "person";
 
   const isOthersSelected = selectedMethod === "others";
-
-  const createUser = useUserStore((state) => state.createUserData) as IOauthUserData | null;
-
-  const divarAcessToken = createUser?.data?.access_token;
 
   const handleBackToMainSite = () => {
     const externalUrl = new URL("https://open-platform-redirect.divar.ir/completion");
@@ -74,7 +70,7 @@ export default function PsotingMethod() {
         description: values?.message,
         deliveryWay: values?.postingMethod,
         paymentPublicId,
-        DivarToken: divarAcessToken,
+        DivarToken: divarAccessToken,
       },
     });
     if (error) {

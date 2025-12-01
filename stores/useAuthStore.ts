@@ -13,7 +13,7 @@ export const useAuthStore = create<AuthState>((set) => ({
 
     loadToken: async () => {
         try {
-            const token = await cookieAction();
+            const token = await cookieAction("access_token");
             set({ accessToken: token, loading: false });
         } catch (error) {
             set({ accessToken: null, loading: false });

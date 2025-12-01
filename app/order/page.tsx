@@ -1,15 +1,14 @@
 "use client";
 
-import { UserResponse } from "@/.next/types/api";
 import ActionButton from "@/components/ActionButton/ActionButton";
 import CheckPhoneModal from "@/components/CheckPhoneModal/CheckPhoneModal";
-import { useDataGetter } from "@/hooks/useDataGetter";
 import { useUserStore } from "@/stores/useStore";
 import { useDisclosure } from "@heroui/modal";
 import { addToast } from "@heroui/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { getOauth } from "../actions/oauth/divar/getOuath";
 import Loading from "./loading";
 
 export default function Order() {
@@ -18,35 +17,7 @@ export default function Order() {
   const [isOAuthLoading, setIsOAuthLoading] = useState(false);
   const [state, setState] = useState<string | null>(null);
 
-  const provider = "divar";
-
-  const {
-    fetch: createUserFetch,
-    error: createUserError,
-    data: createUserData,
-  } = useDataGetter<UserResponse>({
-    url: `users/v1/${provider}/callback-oauth`,
-  }); // rest ouath ke azash user information
-
-  const phoneNumber = createUserData?.data?.user?.phone;
-  const userId = createUserData?.data?.user?.userId;
-
   const setCreateUserData = useUserStore((state) => state.setCreateUserData);
-
-  useEffect(() => {
-    if (createUserError) {
-      addToast({
-        title: createUserError,
-        color: "danger",
-      });
-    }
-  }, [createUserError]);
-
-  useEffect(() => {
-    if (createUserData) {
-      setCreateUserData(createUserData); // store OAuth data
-    }
-  }, [createUserData, setCreateUserData]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -64,20 +35,26 @@ export default function Order() {
   }, []);
 
   const handleSendParamsToBackend = async (code: string, state: string) => {
-    try {
-      setIsOAuthLoading(true);
-      const { error } = await createUserFetch({ data: { code, state } });
-      if (!error) {
-        onOpen();
-      } else {
-        setShowError(true);
-      }
-    } catch (err) {
+    setIsOAuthLoading(true);
+
+    const result = await getOauth({ code, state });
+
+    if (result.error) {
       setShowError(true);
-    } finally {
+      addToast({ title: result.error, color: "danger" });
       setIsOAuthLoading(false);
+      return;
     }
+
+    // Save safe user data in Zustand
+    setCreateUserData(result.data);
+
+    // Open the phone modal
+    onOpen();
+
+    setIsOAuthLoading(false);
   };
+
   const handleBackToMainSite = () => {
     const externalUrl = new URL("https://open-platform-redirect.divar.ir/completion");
     window.location.href = externalUrl.toString();
@@ -101,8 +78,8 @@ export default function Order() {
               </p>
             </div>
           </div>
-          <CheckPhoneModal onOpenChange={onOpenChange} isOpen={isOpen} phoneNumber={phoneNumber} userId={userId} orderId={state} />
-          {createUserError && showError && (
+          <CheckPhoneModal onOpenChange={onOpenChange} isOpen={isOpen} orderId={state} />
+          {showError && (
             <>
               <div>
                 <Link href="/create-order/2432629455035" className="block w-full p-6">

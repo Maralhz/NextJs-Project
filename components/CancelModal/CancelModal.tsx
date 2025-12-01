@@ -1,14 +1,13 @@
 "use client";
 
+import { useDataGetter } from "@/hooks/useDataGetter";
+import { useAuthStore } from "@/stores/useAuthStore";
+import { useDivarAuthStore } from "@/stores/useDivarAuthStore";
 import { Modal, ModalBody, ModalContent, ModalFooter, ModalHeader } from "@heroui/modal";
-import ActionButton from "../ActionButton/ActionButton";
+import { addToast } from "@heroui/react";
 import Image from "next/image";
 import { useEffect } from "react";
-import { useAuthStore } from "@/stores/useAuthStore";
-import { useUserStore } from "@/stores/useStore";
-import { IOauthUserData } from "@/.next/types/api";
-import { useDataGetter } from "@/hooks/useDataGetter";
-import { addToast } from "@heroui/react";
+import ActionButton from "../ActionButton/ActionButton";
 import { CANCEL_MODAL_ENDPOINTS } from "./meta/constants";
 
 interface CancelModalProps {
@@ -19,18 +18,16 @@ interface CancelModalProps {
 
 const CancelModal = ({ isOpen, onOpenChange, params }: CancelModalProps) => {
   const { loadToken, accessToken } = useAuthStore();
+  const { accessToken: divarAccessToken, loadToken: loadDivarToken } = useDivarAuthStore();
 
   useEffect(() => {
     loadToken();
-  }, [loadToken]);
-
-  const createUser = useUserStore((state) => state.createUserData) as IOauthUserData | null;
-
-  const divarAcessToken = createUser?.data?.access_token;
+    loadDivarToken();
+  }, [loadToken, loadDivarToken]);
 
   const { fetch, error: errorMessage } = useDataGetter({
     url: CANCEL_MODAL_ENDPOINTS.cancelOrder,
-    data: { token: divarAcessToken, paymentPublicId: params },
+    data: { token: divarAccessToken, paymentPublicId: params },
     token: accessToken,
   });
 
