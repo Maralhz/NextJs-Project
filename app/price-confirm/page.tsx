@@ -20,12 +20,15 @@ import LoadingPage from "./loading";
 import { API_ENDPOINTS } from "./meta/constants";
 
 const PriceConfirmPage = () => {
+  const router = useRouter();
   const orderUser = useUserStore((state) => state.divarUserData) as ITokenData | null;
+
   const { productId, paymentPublicId, orderId, isNeedApproveSupply, waitingPaid, waitingDelivered, waitSupplyForDelivery } =
     orderUser?.data || {};
 
   const [showError, setShowError] = useState(false);
-  const router = useRouter();
+
+  // -----------ACCESS TOKEN ---------
   const { loading, loadToken, accessToken } = useAuthStore();
 
   useEffect(() => {
@@ -80,7 +83,7 @@ const PriceConfirmPage = () => {
       message: "",
     },
   });
-
+  // -----------SUBMIT ---------
   const onSubmit = async ({ amount: paymentAmount, message: description }: IFormInput) => {
     const { error, data } = await createFetch({
       data: { paymentAmount, description, orderId, productTitle, productBasePrice: productPrice },

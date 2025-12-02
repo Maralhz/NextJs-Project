@@ -34,18 +34,19 @@ const CheckNationalCodeModal = ({
   zarinpalFetch,
   paymentId,
 }: CheckNationalCodeProps) => {
-  const router = useRouter();
+  // -----------ACCESS TOKEN ---------
   const { loadToken, accessToken } = useAuthStore();
 
   useEffect(() => {
     loadToken();
   }, [loadToken]);
-
+  // -----------FETCH ---------
   const { fetch: verifyFetch, error: verfiyError } = useDataGetter({
     url: MODAL_APIS.verifyNationalCode,
     token: accessToken,
   });
-
+  
+  // -----------SUBMIT ---------
   const {
     handleSubmit,
     control,

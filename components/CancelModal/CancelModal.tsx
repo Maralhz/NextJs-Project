@@ -17,6 +17,7 @@ interface CancelModalProps {
 }
 
 const CancelModal = ({ isOpen, onOpenChange, params }: CancelModalProps) => {
+  // -----------ACCESS TOKEN ---------
   const { loadToken, accessToken } = useAuthStore();
   const { accessToken: divarAccessToken, loadToken: loadDivarToken } = useDivarAuthStore();
 
@@ -24,7 +25,7 @@ const CancelModal = ({ isOpen, onOpenChange, params }: CancelModalProps) => {
     loadToken();
     loadDivarToken();
   }, [loadToken, loadDivarToken]);
-
+  // -----------FETCH ---------
   const { fetch, error: errorMessage } = useDataGetter({
     url: CANCEL_MODAL_ENDPOINTS.cancelOrder,
     data: { token: divarAccessToken, paymentPublicId: params },

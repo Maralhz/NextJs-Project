@@ -5,7 +5,6 @@ import HomeIcon from "@/components/Icons/HomeIcon";
 import WalletIcon from "@/components/Icons/WalletIcon";
 import UserDashboardFooter from "@/components/UserDashboardFooter/UserDashboardFooter";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
 import React from "react";
 
 export default function UserDashboardLayout({ children }: { children: React.ReactNode }) {
@@ -15,9 +14,6 @@ export default function UserDashboardLayout({ children }: { children: React.Reac
     { name: "کیف پول", icon: <WalletIcon />, href: "/user-dashboard/wallet" },
   ];
 
-  const pathname = usePathname();
-  const showFooter = !pathname?.includes("/user-dashboard/order-details");
-
   return (
     <div className="main-container flex flex-col px-8 overflow-x-hidden">
       {/* Header */}
@@ -25,9 +21,9 @@ export default function UserDashboardLayout({ children }: { children: React.Reac
         <Image src="/logo/PishPal.png" alt="logo" width={120} height={120} className="mx-auto" />
       </header>
       {/* Main Content */}
-      <main className={`user-dashboard flex-1 flex flex-col ${showFooter ? "pb-32" : "pb-8"}`}>{children}</main>
+      <main className="user-dashboard flex-1 flex flex-col pb-32">{children}</main>
       {/* Footer / Bottom Navigation */}
-      {showFooter && <UserDashboardFooter navItems={navItems} />}
+      <UserDashboardFooter navItems={navItems} />
     </div>
   );
 }

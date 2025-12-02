@@ -30,13 +30,14 @@ const PriceConfirmPage = () => {
   const [showError, setShowError] = useState(false);
 
   const router = useRouter();
-
+  // -----------ACCESS TOKEN ---------
   const { loading, loadToken, accessToken } = useAuthStore();
 
   useEffect(() => {
     loadToken();
   }, [loadToken]);
 
+  // -----------FETCHING ---------
   const {
     fetch: getFetch,
     data: getData,
@@ -74,7 +75,7 @@ const PriceConfirmPage = () => {
       setValue("amount", paymentPrice);
     }
   }, [paymentPrice]);
-
+  // -----------SUBMIT ---------
   const {
     handleSubmit,
     control,
@@ -113,7 +114,7 @@ const PriceConfirmPage = () => {
       });
     }
   }, [showError]);
-  
+
   return (
     <>
       {loading ? (

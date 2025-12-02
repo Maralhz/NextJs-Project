@@ -20,12 +20,14 @@ export default function TransactionConfirm() {
 
   const { paymentPublicId } = useParams();
 
+  // -----------ACCESS TOKEN ---------
   const { loading, loadToken, accessToken } = useAuthStore();
 
   useEffect(() => {
     loadToken();
   }, [loadToken]);
-
+  
+  // -----------FETCHING---------
   const {
     fetch,
     error,

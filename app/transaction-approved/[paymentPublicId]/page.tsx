@@ -12,14 +12,19 @@ import LoadingPage from "./loading";
 
 export default function TransactionApproved() {
   const { paymentPublicId } = useParams();
-
+  // -----------ACCESS TOKEN ---------
   const { loading, loadToken, accessToken } = useAuthStore();
 
   useEffect(() => {
     loadToken();
   }, [loadToken]);
-
-  const { fetch, error: errorMsg, loading : fetchLoading } = useDataGetter({
+  
+  // -----------FETCHING---------
+  const {
+    fetch,
+    error: errorMsg,
+    loading: fetchLoading,
+  } = useDataGetter({
     url: TRANSACTION_APPROVED_ENDPOINTS.get(paymentPublicId),
     token: accessToken,
   });

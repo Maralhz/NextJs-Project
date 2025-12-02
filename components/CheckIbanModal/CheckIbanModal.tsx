@@ -34,13 +34,13 @@ const CheckIbanModal = ({ isOpen, onOpenChange }: CheckIbanModalProps) => {
       year: "",
     },
   });
-
+  // -----------ACCESS TOKEN ---------
   const { loading, loadToken, accessToken } = useAuthStore();
 
   useEffect(() => {
     loadToken();
   }, [loadToken]);
-
+  // -----------FETCH ---------
   const { fetch: getFetch, data: getData } = useDataGetter({
     url: WALLET_ENDPOINTS.get,
     token: accessToken,
@@ -67,7 +67,7 @@ const CheckIbanModal = ({ isOpen, onOpenChange }: CheckIbanModalProps) => {
   }, [loading, isOpen]);
 
   const phoneNumber = getData?.data?.phoneNumber;
-
+  // -----------ON SUBMIT ---------
   const onSubmit = async (values: IIbanValues) => {
     const birthDate = `${values.year}${values.month}${values.day}`;
 
@@ -78,10 +78,10 @@ const CheckIbanModal = ({ isOpen, onOpenChange }: CheckIbanModalProps) => {
       },
     });
     if (!error) {
-       addToast({
-            title: data?.message,
-            color: "success",
-          });
+      addToast({
+        title: data?.message,
+        color: "success",
+      });
       onCloseRef.current?.();
     }
     return;

@@ -163,9 +163,29 @@ const PaymentMethod = () => {
     const salesmanFetchChat = isOwner && !isCustomer;
 
     if (customerFetchChat) {
-      await fetchChat();
-      handleBackToMainSite();
-      return;
+      const { data, error } = await fetchChat();
+      if (error) {
+        addToast({
+          title: error,
+          color: "danger",
+        });
+        return;
+      }
+      if (data?.data === false) {
+        addToast({
+          title: data?.message,
+          color: "danger",
+        });
+        return;
+      }
+      if (data?.data === true) {
+        addToast({
+          title: data?.message,
+          color: "success",
+        });
+        handleBackToMainSite();
+        return;
+      }
     }
     if (salesmanFetchChat) {
       await fetchSalesmanChat();

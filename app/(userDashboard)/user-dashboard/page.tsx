@@ -13,6 +13,7 @@ import LoadingPage from "./loading";
 import { mapBackendToTrade } from "./meta/utils";
 
 export default function UserDashboardHome() {
+  // -----------ACCESS TOKEN ---------
   const { loading, loadToken, accessToken } = useAuthStore();
 
   useEffect(() => {
@@ -37,7 +38,7 @@ export default function UserDashboardHome() {
     data: { size: 10 },
   });
 
-  // fetching wallet
+  // -----------FETCHING ---------
   useEffect(() => {
     if (loading) return;
 
@@ -49,16 +50,19 @@ export default function UserDashboardHome() {
     fetchWallet();
   }, [loading]);
 
-  // more size
-  const fetchOrders = useCallback(async (size: number) => {
-    if (loading) return [];
-    const { data, error } = await ordersFetch({ params: { size } });
-    if (error) {
-      addToast({ title: error, color: "danger" });
-      return [];
-    }
-    return data?.data?.data?.map(mapBackendToTrade) || [];
-  }, [loading]);
+  // -----------SHOW MORE SIZE---------
+  const fetchOrders = useCallback(
+    async (size: number) => {
+      if (loading) return [];
+      const { data, error } = await ordersFetch({ params: { size } });
+      if (error) {
+        addToast({ title: error, color: "danger" });
+        return [];
+      }
+      return data?.data?.data?.map(mapBackendToTrade) || [];
+    },
+    [loading]
+  );
 
   const {
     items: orders,

@@ -3,6 +3,7 @@
 import { ToastProvider } from "@heroui/react";
 import "./globals.css";
 import localFont from "next/font/local";
+import { usePathname } from "next/navigation";
 
 const myFont = localFont({
   src: [
@@ -64,6 +65,9 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const pathname = usePathname();
+  const isAdmin = pathname?.startsWith("/admin");
+  
   return (
     <html lang="en">
       <body className={myFont.className}>
@@ -71,7 +75,7 @@ export default function RootLayout({
           <ToastProvider placement="top-center" toastOffset={20} />
         </div>
         <div className="flex justify-center w-full">
-          <div className="w-full max-w-[430px] min-w-[320px] mx-auto bg-background">{children}</div>
+          <div className={`w-full mx-auto bg-background ${!isAdmin ? "max-w-[430px] min-w-[320px]" : ""}`}>{children}</div>
         </div>
       </body>
     </html>

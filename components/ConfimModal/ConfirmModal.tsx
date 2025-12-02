@@ -20,6 +20,7 @@ interface ConfirmModalProps {
 
 const ConfirmModal = ({ isOpen, onOpenChange, isPurchased, params, isRecieved = false }: ConfirmModalProps) => {
   const router = useRouter();
+  // -----------ACCESS TOKEN ---------
   const { loadToken, accessToken } = useAuthStore();
   const { accessToken: divarAccessToken, loadToken: loadDivarToken } = useDivarAuthStore();
 
@@ -27,7 +28,7 @@ const ConfirmModal = ({ isOpen, onOpenChange, isPurchased, params, isRecieved = 
     loadToken();
     loadDivarToken();
   }, [loadToken, loadDivarToken]);
-
+  // -----------FETCH---------
   const { fetch, error: errorMessage } = useDataGetter({
     url: !isPurchased ? MODAL_ENDPOINTS.approveOrder : MODAL_ENDPOINTS.approveDelivery,
     data: { paymentPublicId: params, token: divarAccessToken },

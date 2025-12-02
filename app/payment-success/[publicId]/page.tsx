@@ -23,6 +23,7 @@ const paymentSuccess = () => {
     loadToken();
     loadDivarToken();
   }, [loadToken, loadDivarToken]);
+  
   // ----------------- FETCH --------------
   const {
     fetch,

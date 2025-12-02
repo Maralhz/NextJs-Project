@@ -30,6 +30,8 @@ export default function PsotingMethod() {
       otherMethod: "",
     },
   });
+
+  // -----------ACCESS TOKEN ---------
   const { loadToken, accessToken } = useAuthStore();
   const { accessToken: divarAccessToken, loadToken: loadDivarToken } = useDivarAuthStore();
 
@@ -61,7 +63,7 @@ export default function PsotingMethod() {
     url: POST_METHOD_ENDPOINTS.create,
     token: accessToken,
   });
-
+  // -----------ON SUBMIT ---------
   const onSubmit = async (values: IPostingMethodValues) => {
     const { error } = await createFetch({
       data: {
@@ -84,7 +86,7 @@ export default function PsotingMethod() {
   };
 
   return (
-    <main className="postign-method main-container">
+    <main className="posting-method main-container">
       <form className="flex flex-col flex-1" onSubmit={handleSubmit(onSubmit)}>
         <div className="flex-1 px-6">
           <section className="header my-10 px-8 flex flex-col gap-10">
